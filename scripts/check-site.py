@@ -1,118 +1,76 @@
 #!/usr/bin/env python3
-"""Run lightweight offline checks for the static site."""
+"""Check local assets, links, content freshness and publication media offline."""
 
 from html.parser import HTMLParser
-from pathlib import Path
-import re
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
-ROOT = Path(__file__).resolve().parents[1]
-HTML_FILES = list(ROOT.glob("*.html")) + list((ROOT / "blog").rglob("*.html"))
-GITHUB_REPO_RE = re.compile(r"https://github\.com/([^/\"?#]+/[^/\"?#]+)")
-STAR_SNAPSHOT_RE = re.compile(r'"([^"]+/[^"]+)":\s*(\d+),')
-
-# Authors listed here may intentionally appear without a profile link.
-AUTHORS_WITHOUT_LINKS_ALLOWED = {
-    "Hugo Zhan",
-}
+from update import INDEX, ROOT, read, render, repository
 
 
-class LinkParser(HTMLParser):
-    def __init__(self):
+class Page(HTMLParser):
+    def __init__(self, path):
         super().__init__()
+        self.path = path.relative_to(ROOT)
+        self.ids = set()
         self.links = []
+        self.videos = set()
+        self.feed(path.read_text(encoding="utf-8"))
 
     def handle_starttag(self, tag, attrs):
-        if tag not in {"a", "img", "link", "script", "source"}:
-            return
-        values = dict(attrs)
-        target = values.get("href") or values.get("src")
-        if target and target.startswith("/"):
-            self.links.append(target)
+        attrs = dict(attrs)
+        if "id" in attrs:
+            if attrs["id"] in self.ids:
+                failures.append(f"{self.path}: duplicate id {attrs['id']}")
+            self.ids.add(attrs["id"])
+        for key in ("src", "href", "poster"):
+            if attrs.get(key):
+                self.links.append(attrs[key])
+        if "srcset" in attrs:
+            self.links.extend(src.strip().split()[0] for src in attrs["srcset"].split(","))
+        if self.path == INDEX.relative_to(ROOT):
+            if tag == "video":
+                self.videos.add(attrs.get("src"))
+                if attrs.get("preload") != "none" or "autoplay" in attrs or not attrs.get("poster"):
+                    failures.append("Use video posters with preload=none and no autoplay")
+            if tag == "img" and ("alt" not in attrs or attrs["src"].lower().endswith(".gif")):
+                failures.append(f"Expected a still image with alt text: {attrs['src']}")
 
-
-class PublicationAuthorParser(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.authors = set()
-        self._in_author_list = False
-        self._author_text = []
-        self._ignored_tag_depth = 0
-
-    def handle_starttag(self, tag, attrs):
-        classes = dict(attrs).get("class", "").split()
-        if tag == "p" and "publication-authors" in classes:
-            self._in_author_list = True
-            self._author_text = []
-        elif self._in_author_list and tag == "sup":
-            self._ignored_tag_depth += 1
-
-    def handle_endtag(self, tag):
-        if self._in_author_list and tag == "sup":
-            self._ignored_tag_depth -= 1
-        elif self._in_author_list and tag == "p":
-            self.authors.update(
-                name.strip() for name in "".join(self._author_text).split(",") if name.strip()
-            )
-            self._in_author_list = False
-
-    def handle_data(self, data):
-        if self._in_author_list and not self._ignored_tag_depth:
-            self._author_text.append(data)
-
-
-def author_links():
-    source = (ROOT / "author-links.js").read_text()
-    mapping = re.search(r"const authorLinks = \{(.*?)\n\}", source, re.DOTALL)
-    if not mapping:
-        raise SystemExit("Offline checks failed:\n- could not read authorLinks from author-links.js")
-    return set(re.findall(r'^\s*"([^"]+)":\s*"[^"]+",?\s*$', mapping.group(1), re.MULTILINE))
+    def check(self):
+        for link in self.links:
+            url = urlsplit(urljoin("/" + self.path.as_posix(), link))
+            if url.netloc or url.scheme:
+                continue
+            target = ROOT / url.path.lstrip("/")
+            if target.is_dir():
+                target /= "index.html"
+            if not target.is_file() or (
+                url.fragment and target in pages and url.fragment not in pages[target].ids
+            ):
+                failures.append(f"{self.path} -> {link}")
 
 
 failures = []
-for page in HTML_FILES:
-    parser = LinkParser()
-    parser.feed(page.read_text())
-    for link in parser.links:
-        path = urlsplit(link).path
-        target = ROOT / path.lstrip("/")
-        if path.endswith("/"):
-            target /= "index.html"
-        if not target.exists():
-            failures.append(f"{page.relative_to(ROOT)} -> {link}")
+try:
+    html = INDEX.read_text(encoding="utf-8")
+    if render(html) != html:
+        failures.append("index.html is stale. Run python3 scripts/update.py")
+    papers = read("publications")
+    repos = {repository(url) for p in papers for url in p["links"].values()} - {None}
+    if repos != set(read("stars")["repos"]):
+        print("Star snapshot differs from the paper list. Refresh when online if desired.")
+except (ValueError, KeyError, AttributeError, TypeError, OSError) as exc:
+    raise SystemExit(f"Check content files: {exc}") from exc
 
-publication_parser = PublicationAuthorParser()
-publication_parser.feed((ROOT / "index.html").read_text())
-missing_author_links = sorted(
-    publication_parser.authors - author_links() - AUTHORS_WITHOUT_LINKS_ALLOWED
-)
-failures.extend(
-    f'publication author "{author}" is missing from author-links.js' for author in missing_author_links
-)
-
-publication_repos = set(GITHUB_REPO_RE.findall((ROOT / "index.html").read_text()))
-snapshot_repos = {
-    repo for repo, _count in STAR_SNAPSHOT_RE.findall((ROOT / "github-stars-data.js").read_text())
-}
-failures.extend(
-    f'GitHub repository "{repo}" is missing from github-stars-data.js'
-    for repo in sorted(publication_repos - snapshot_repos)
-)
-failures.extend(
-    f'github-stars-data.js contains unused repository "{repo}"'
-    for repo in sorted(snapshot_repos - publication_repos)
-)
-
-required = [
-    ROOT / "blog" / "post-template.html",
-    ROOT / "blog" / "giscus-loader.js",
-    ROOT / "blog" / "giscus-theme.css",
-]
-failures.extend(f"missing {path.relative_to(ROOT)}" for path in required if not path.exists())
-
+pages = {p: Page(p) for p in [*ROOT.glob("*.html"), *(ROOT / "blog").rglob("*.html")]}
+for page in pages.values():
+    page.check()
+for video in ("/assets/chord.mp4", "/assets/dream2flow.mp4"):
+    if video not in pages[INDEX].videos:
+        failures.append(f"Missing inline video: {video}")
+for path in ("CNAME", "robots.txt", "favicon.ico", "blog/post-template.html", "blog/giscus-loader.js",
+             "blog/giscus-theme.css", "assets/Dharmarajan_Karthik_Resume.pdf", "assets/Dharmarajan_Karthik_CV.pdf"):
+    if not (ROOT / path).is_file():
+        failures.append(f"Missing {path}")
 if failures:
-    raise SystemExit("Offline checks failed:\n" + "\n".join(f"- {failure}" for failure in failures))
-print(
-    f"Checked {len(HTML_FILES)} HTML files and {len(publication_parser.authors)} publication "
-    "authors; site checks passed."
-)
+    raise SystemExit("Offline checks failed:\n- " + "\n- ".join(failures))
+print(f"Checked {len(pages)} pages, {len(papers)} papers and {len(read('news'))} updates.")

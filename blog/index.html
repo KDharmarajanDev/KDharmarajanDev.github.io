@@ -7,8 +7,12 @@
     <meta name="description" content="Notes on robotics, research, and building things by Karthik Dharmarajan." />
     <link rel="canonical" href="https://kdharmarajan.com/blog/" />
     <link rel="icon" href="/favicon.ico" />
-    <script src="/theme.js?v=20260610-8"></script>
-    <link rel="stylesheet" href="/styles.css?v=20260610-8" />
+    <script>
+      try { if (localStorage.getItem("site-theme") === "dark") document.documentElement.dataset.theme = "dark" } catch {}
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/blog/blog.css" />
+    <script src="/site.js" defer></script>
     <title>Blog · Karthik Dharmarajan</title>
   </head>
   <body>
@@ -22,7 +26,7 @@
     <nav class="section-nav shell" aria-label="Blog navigation">
       <a href="/">Home</a>
       <a href="/blog/" aria-current="page">All posts</a>
-      <button class="theme-toggle" type="button" data-theme-toggle>Dark mode</button>
+      <button class="theme-toggle" type="button" data-theme-toggle disabled aria-label="Switch theme"></button>
     </nav>
 
     <main id="main" class="post-list shell">

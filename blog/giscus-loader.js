@@ -41,7 +41,17 @@
     crossorigin: "anonymous",
     async: "",
   }).forEach(([key, value]) => script.setAttribute(key, value));
-  container.appendChild(script);
+  const load = document.createElement("button");
+  load.className = "button-link";
+  load.textContent = "Load comments from GitHub";
+  load.addEventListener("click", () => {
+    script.dataset.theme = activeTheme();
+    load.replaceWith(script);
+  });
+  script.addEventListener("error", () => {
+    showMessage("Could not load comments. Check your connection and reload to try again.");
+  });
+  container.appendChild(load);
 
   window.addEventListener("site-theme-change", (event) => {
     const iframe = document.querySelector("iframe.giscus-frame");

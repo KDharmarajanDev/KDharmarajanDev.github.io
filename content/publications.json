@@ -1,0 +1,235 @@
+[
+  {
+    "id": "i3l",
+    "title": "I3L: Iterative Interactive Imitation Learning for Whole-Body Mobile Manipulation",
+    "authors": "Wensi Ai*, Christopher Luey*, Karthik Dharmarajan*, Evans Han, Yunfan Jiang, Stef Ren, Jianwen Xie, Jiajun Wu, Li Fei-Fei†, Ruohan Zhang†",
+    "venue": "arXiv Preprint 2026",
+    "note": "Best Presentation Award, [Learn@Deploy Workshop](https://learn-at-deploy.github.io/) at CoRL 2026",
+    "image": "thumbs/i3l.avif",
+    "alt": "A mobile robot reaches over a kitchen counter.",
+    "links": {
+      "Paper": "https://i-3l.github.io/static/paper.pdf",
+      "arXiv": "https://arxiv.org/abs/2610.17748",
+      "Website": "https://i-3l.github.io/",
+      "Code": "https://github.com/i-3l/I3L",
+      "Summary": "https://x.com/wensi_ai/status/2115885219815493909",
+      "Demo": "/assets/i3l.mp4"
+    }
+  },
+  {
+    "id": "chord",
+    "title": "Choreographing a World of Dynamic Objects",
+    "authors": "Yanzhe Lyu*, Chen Geng*, Karthik Dharmarajan, Yunzhi Zhang, Hadi Alzayer, Shangzhe Wu, Jiajun Wu",
+    "venue": "Conference on Computer Vision and Pattern Recognition (CVPR) 2026",
+    "image": "thumbs/chord.avif",
+    "alt": "A bird lands on a character’s hand in a generated landscape.",
+    "video": "chord.mp4",
+    "links": {
+      "Paper": "https://arxiv.org/pdf/2601.04194",
+      "arXiv": "https://arxiv.org/abs/2601.04194",
+      "Website": "https://yanzhelyu.github.io/chord/",
+      "Code": "https://github.com/yanzhelyu/CHORDCode",
+      "Summary": "https://x.com/gengchen01/status/2012271384010047956"
+    }
+  },
+  {
+    "id": "dream2flow",
+    "title": "Dream2Flow: Bridging Video Generation and Open-World Manipulation with 3D Object Flow",
+    "authors": "Karthik Dharmarajan, Wenlong Huang, Jiajun Wu, Li Fei-Fei†, Ruohan Zhang†",
+    "venue": "International Conference on Robotics and Automation (ICRA) 2026",
+    "note": "Best Paper Award, [SRRA Workshop](https://www.dynsyslab.org/icra2026-workshop-on-semantics-for-reliable-robot-autonomy/) at ICRA 2026",
+    "image": "thumbs/dream2flow.avif",
+    "alt": "Colored 3D trajectories trace a drawer opening.",
+    "video": "dream2flow.mp4",
+    "links": {
+      "Paper": "https://dream2flow.github.io/paper.pdf",
+      "arXiv": "https://arxiv.org/abs/2512.24766",
+      "Website": "https://dream2flow.github.io/",
+      "Code": "https://github.com/KDharmarajanDev/Dream2Flow/",
+      "Summary": "https://x.com/wenlong_huang/status/2035032566529712244"
+    }
+  },
+  {
+    "id": "rovi",
+    "title": "RoVi-Aug: Robot and Viewpoint Augmentation for Cross-Embodiment Robot Learning",
+    "authors": "Lawrence Yunliang Chen*, Chenfeng Xu*, Karthik Dharmarajan, Zubair Irshad, Richard Cheng, Kurt Keutzer, Masayoshi Tomizuka, Quan Vuong, Ken Goldberg",
+    "venue": "Conference on Robot Learning (CoRL) 2024",
+    "note": "Oral Presentation, Top 4.3%",
+    "coverage": {
+      "Tech Xplore": "https://techxplore.com/news/2024-10-augmentation-algorithm-skills-robots.html"
+    },
+    "image": "thumbs/rovi.avif",
+    "alt": "Paired robot views of drawer, toy and cup manipulation tasks.",
+    "links": {
+      "Paper": "https://arxiv.org/pdf/2409.03403",
+      "arXiv": "https://arxiv.org/abs/2409.03403",
+      "Website": "https://rovi-aug.github.io/",
+      "Code": "https://github.com/BerkeleyAutomation/rovi-aug",
+      "Summary": "https://twitter.com/Chenfeng_X/status/1831731664810340419",
+      "Demo": "/assets/rovi.mp4"
+    }
+  },
+  {
+    "id": "bomp",
+    "title": "BOMP: Bin-Optimized Motion Planning",
+    "authors": "Zachary Tam, Karthik Dharmarajan, Tianshuang Qiu, Yahav Avigal, Jeffrey Ichnowski, Ken Goldberg",
+    "venue": "International Conference on Intelligent Robots and Systems (IROS) 2024",
+    "image": "thumbs/bomp.webp",
+    "alt": "A robot arm follows a planned path into a storage bin.",
+    "links": {
+      "Paper": "https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10801312",
+      "arXiv": "https://arxiv.org/abs/2411.00221",
+      "Demo": "/assets/BOMP.gif"
+    }
+  },
+  {
+    "id": "mirage",
+    "title": "Mirage: Cross-Embodiment Zero-Shot Policy Transfer with Cross-Painting",
+    "authors": "Lawrence Yunliang Chen*, Kush Hari*, Karthik Dharmarajan*, Chenfeng Xu, Quan Vuong, Ken Goldberg",
+    "venue": "Robotics: Science and Systems (RSS) 2024",
+    "image": "thumbs/mirage.webp",
+    "alt": "Gripper and robot substitutions in a transfer experiment.",
+    "links": {
+      "Paper": "https://www.roboticsproceedings.org/rss20/p069.pdf",
+      "arXiv": "https://arxiv.org/abs/2402.19249",
+      "Website": "https://robot-mirage.github.io/",
+      "Code": "https://github.com/BerkeleyAutomation/mirage",
+      "Summary": "https://twitter.com/Lawrence_Y_Chen/status/1763237997284405620",
+      "Demo": "/assets/Mirage.gif"
+    }
+  },
+  {
+    "id": "stitch",
+    "title": "STITCH: Augmented Dexterity for Suture Throws Including Thread Coordination and Handoffs",
+    "authors": "Kush Hari*, Hansoul Kim*, Will Panitch, Kishore Srinivas, Vincent Schorp, Karthik Dharmarajan, Shreya Ganti, Tara Sadjadpour, Ken Goldberg",
+    "venue": "International Symposium on Medical Robotics (ISMR) 2024",
+    "note": "Best Paper Finalist",
+    "coverage": {
+      "MIT Technology Review": "https://www.technologyreview.com/2024/02/22/1088780/watch-this-robot-as-it-learns-to-stitch-up-wounds/"
+    },
+    "image": "thumbs/stitch.webp",
+    "alt": "Numbered suture targets between two robotic instruments.",
+    "links": {
+      "Paper": "https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10585751",
+      "arXiv": "https://arxiv.org/abs/2404.05151",
+      "Website": "https://sites.google.com/berkeley.edu/stitch",
+      "Demo": "/assets/STITCH.gif"
+    }
+  },
+  {
+    "id": "orbit",
+    "title": "ORBIT-Surgical: An Open-Simulation Framework for Learning Surgical Augmented Dexterity",
+    "authors": "Qinxi Yu*, Masoud Moghani*, Karthik Dharmarajan, Vincent Schorp, Will Panitch, Jingzhou Liu, Kush Hari, Huang Huang, Mayank Mittal, Ken Goldberg, Animesh Garg",
+    "venue": "International Conference on Robotics and Automation (ICRA) 2024",
+    "coverage": {
+      "NVIDIA Blog": "https://blogs.nvidia.com/blog/orbit-surgical-robotics-research-icra/",
+      "NVIDIA Developer": "https://developer.nvidia.com/blog/nvidia-presents-new-robotics-research-on-geometric-fabrics-surgical-robots-and-more-at-icra/",
+      "The Robot Report": "https://www.therobotreport.com/nvidia-orbit-surgical-teach-surgical-robots-key-skills-simulation/",
+      "The Decoder": "https://the-decoder.com/orbit-surgical-uses-nvidias-physics-simulation-and-ray-tracing-to-train-surgical-robots/"
+    },
+    "image": "thumbs/orbit.webp",
+    "alt": "Simulated surgical instruments manipulating a vessel.",
+    "links": {
+      "Paper": "https://ieeexplore.ieee.org/document/10611637",
+      "arXiv": "https://arxiv.org/abs/2404.16027",
+      "Website": "https://orbit-surgical.github.io/",
+      "Code": "https://github.com/orbit-surgical/orbit-surgical",
+      "Summary": "https://x.com/MasoudMoghani/status/1790939952278323434",
+      "Demo": "/assets/ORBIT.gif"
+    }
+  },
+  {
+    "id": "ravsi",
+    "title": "Robot-Assisted Vascular Shunt Insertion with the dVRK Surgical Robot",
+    "authors": "Karthik Dharmarajan, Will Panitch, Baiyu Shi, Huang Huang, Lawrence Yunliang Chen, Masoud Moghani, Qinxi Yu, Kush Hari, Thomas Low, Danyal Fer, Animesh Garg, Ken Goldberg",
+    "venue": "Journal of Medical Robotics Research (JMRR), vol. 8, no. 03n04",
+    "image": "thumbs/ravsi.webp",
+    "alt": "Local and remote surgeon roles during robotic shunt insertion.",
+    "links": {
+      "Paper": "https://www.worldscientific.com/doi/epdf/10.1142/S2424905X23400068",
+      "Website": "https://sites.google.com/berkeley.edu/ravsi"
+    }
+  },
+  {
+    "id": "fogros2-sgc",
+    "title": "FogROS2-SGC: A ROS2 Cloud Robotics Platform for Secure Global Connectivity",
+    "authors": "Kaiyuan Chen, Ryan Hoque, Karthik Dharmarajan, Edith LLontop, Simeon Adebola, Jeffrey Ichnowski, John Kubiatowicz, Ken Goldberg",
+    "venue": "International Conference on Intelligent Robots and Systems (IROS) 2023",
+    "image": "thumbs/fogros2-sgc.webp",
+    "alt": "Cloud and robot nodes connected across two labs.",
+    "links": {
+      "arXiv": "https://arxiv.org/abs/2306.17157",
+      "Website": "https://sites.google.com/view/fogros2-sgc",
+      "Paper": "https://ieeexplore.ieee.org/document/10341719/",
+      "Code": "https://github.com/data-capsule/fogros2-sgc"
+    }
+  },
+  {
+    "id": "fogros2",
+    "title": "FogROS2: An Adaptive Platform for Cloud and Fog Robotics Using ROS 2",
+    "authors": "Jeffrey Ichnowski*, Kaiyuan Chen*, Karthik Dharmarajan, Simeon Adebola, Michael Danielczuk, Víctor Mayoral-Vilches, Nikhil Jha, Hugo Zhan, Edith LLontop, Derek Xu, John Kubiatowicz, Ion Stoica, Joseph Gonzalez, Ken Goldberg",
+    "venue": "International Conference on Robotics and Automation (ICRA) 2023",
+    "coverage": {
+      "TechCrunch": "https://techcrunch.com/2022/05/23/fogros-brings-robotic-cloud-computing-to-the-robot-operating-system/"
+    },
+    "image": "thumbs/fogros2.webp",
+    "alt": "ROS 2 nodes distributed across cloud and local machines.",
+    "links": {
+      "arXiv": "https://arxiv.org/abs/2205.09778",
+      "Paper": "https://ieeexplore.ieee.org/document/10161307",
+      "Code": "https://github.com/BerkeleyAutomation/FogROS2"
+    }
+  },
+  {
+    "id": "auto-shunt",
+    "title": "Automating Vascular Shunt Insertion with the dVRK Surgical Robot",
+    "authors": "Karthik Dharmarajan*, Will Panitch*, Muyan Jiang, Kishore Srinivas, Baiyu Shi, Yahav Avigal, Huang Huang, Thomas Low, Danyal Fer, Ken Goldberg",
+    "venue": "International Conference on Robotics and Automation (ICRA) 2023",
+    "image": "thumbs/auto-shunt.webp",
+    "alt": "Grasp planning and robotic insertion of a vascular shunt.",
+    "links": {
+      "arXiv": "https://arxiv.org/abs/2211.02293",
+      "Paper": "https://ieeexplore.ieee.org/document/10160966",
+      "Website": "https://sites.google.com/berkeley.edu/autolab-avsi"
+    }
+  },
+  {
+    "id": "trimodal",
+    "title": "A Trimodal Framework for Robot-Assisted Vascular Shunt Insertion When a Supervising Surgeon is Local, Remote, or Unavailable",
+    "authors": "Karthik Dharmarajan*, Will Panitch*, Baiyu Shi, Huang Huang, Lawrence Yunliang Chen, Thomas Low, Danyal Fer, Ken Goldberg",
+    "venue": "International Symposium on Medical Robotics (ISMR) 2023",
+    "image": "thumbs/trimodal.webp",
+    "alt": "Local, remote and autonomous modes of shunt insertion.",
+    "links": {
+      "Paper": "https://ieeexplore.ieee.org/document/10130195"
+    }
+  },
+  {
+    "id": "fleetdagger",
+    "title": "Fleet-DAgger: Interactive Robot Fleet Learning with Scalable Human Supervision",
+    "authors": "Ryan Hoque, Lawrence Yunliang Chen, Satvik Sharma, Karthik Dharmarajan, Brijen Thananjeyan, Pieter Abbeel, Ken Goldberg",
+    "venue": "Conference on Robot Learning (CoRL) 2022",
+    "note": "Oral Presentation, Top 6.5%",
+    "image": "thumbs/fleetdagger.webp",
+    "alt": "A simulated robot fleet next to physical arms sorting blocks.",
+    "links": {
+      "Paper": "https://proceedings.mlr.press/v205/hoque23a/hoque23a.pdf",
+      "arXiv": "https://arxiv.org/abs/2206.14349",
+      "Code": "https://github.com/BerkeleyAutomation/ifl_benchmark",
+      "Summary": "https://twitter.com/ryan_hoque/status/1542932195949432832?ref_src=twsrc%5Etfw",
+      "Demo": "/assets/FleetDAgger.gif"
+    }
+  },
+  {
+    "id": "digital-twin",
+    "title": "A Digital Twin Framework for Telesurgery in the Presence of Varying Network Quality of Service",
+    "authors": "Sophea Bonne*, Will Panitch*, Karthik Dharmarajan*, Kishore Srinivas*, Jerri-Lynn Kincade, Thomas Low, Bruce Knoth, Cregg Cowan, Danyal Fer, Brijen Thananjeyan, Justin Kerr, Jeffrey Ichnowski, Ken Goldberg",
+    "venue": "International Conference on Automation Science and Engineering (CASE) 2022",
+    "image": "thumbs/digital-twin.webp",
+    "alt": "Two robotic setups performing a peg transfer task.",
+    "links": {
+      "Paper": "https://ieeexplore.ieee.org/document/9926585",
+      "Video": "https://drive.google.com/file/d/1rTC0sgW_r2_yqQ7-F6LpVbpZPcr5BdOH/view"
+    }
+  }
+]

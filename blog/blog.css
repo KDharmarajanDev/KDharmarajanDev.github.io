@@ -1,0 +1,38 @@
+/* Blog-only typography and navigation. */
+.blog-header, .post-header { position: relative; padding: 4rem 0 2rem; }
+.blog-header h1, .post-header h1 {
+  margin: .5rem 0 1.25rem;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  letter-spacing: -.04em;
+  line-height: 1.08;
+}
+.eyebrow { font-size: .8rem; font-weight: 700; }
+.post-header .theme-toggle { position: absolute; top: 1.4rem; right: 0; }
+.blog-header p, .post-meta, .site-footer, .comments-placeholder { color: var(--muted); }
+.blog-header p { max-width: 65ch; }
+.section-nav.shell {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: .5rem 0;
+  border-block: 1px solid var(--border);
+}
+.section-nav .theme-toggle { margin-left: auto; }
+.post-list { display: grid; gap: 1rem; padding: 2rem 0 5rem; }
+.post-card, .comments-placeholder, .post-content pre {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.post-card h2 { margin: .35rem 0 .5rem; }
+.post-card p { margin: 0; }
+.post-meta, .site-footer { font-size: .85rem; }
+.post-page { width: min(760px, 90%); margin: auto; padding-bottom: 5rem; }
+.post-content { font-size: 1rem; line-height: 1.75; border-top: 1px solid var(--border); }
+.post-content h2 { margin-top: 2.5rem; font-size: 1.3rem; line-height: 1.25; }
+.post-content pre { overflow-x: auto; font-size: .85rem; }
+.comments { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+.giscus { margin-top: 1rem; }
+.giscus-frame { color-scheme: light dark; }
+.site-footer { padding-bottom: 3rem; }

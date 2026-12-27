@@ -7,15 +7,19 @@
     <meta name="description" content="A small test of a dependency-free blog workflow and Giscus comments." />
     <link rel="canonical" href="https://kdharmarajan.com/blog/posts/hello-world.html" />
     <link rel="icon" href="/favicon.ico" />
-    <script src="/theme.js?v=20260610-8"></script>
-    <link rel="stylesheet" href="/styles.css?v=20260610-8" />
+    <script>
+      try { if (localStorage.getItem("site-theme") === "dark") document.documentElement.dataset.theme = "dark" } catch {}
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/blog/blog.css" />
+    <script src="/site.js" defer></script>
     <title>Why I added a plain HTML blog · Karthik Dharmarajan</title>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <main id="main" class="post-page">
       <header class="post-header">
-        <button class="theme-toggle" type="button" data-theme-toggle>Dark mode</button>
+        <button class="theme-toggle" type="button" data-theme-toggle disabled aria-label="Switch theme"></button>
         <p class="eyebrow"><a href="/blog/">Notes from the lab</a></p>
         <h1>Why I added a plain HTML blog</h1>
         <p class="post-meta"><time datetime="2026-06-08">June 8, 2026</time> · 2 min read</p>

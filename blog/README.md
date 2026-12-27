@@ -28,9 +28,11 @@ Open <http://localhost:8000/blog/>. The workflow has no package dependencies or 
    `blog/giscus-loader.js`.
 
 Until those IDs are configured, post pages show a setup message instead of a broken comment widget.
-The embedded widget uses `blog/giscus-theme.css` so its light and dark modes match the site.
+Giscus loads only when a reader selects “Load comments from GitHub”. The widget follows the
+site's light or dark theme.
 
 ## Homepage promotion
 
 The blog remains available at `/blog/`, but its homepage navigation link and feature card are hidden.
-To promote it on the homepage, remove `hidden` from the blog link and blog section in `index.html`.
+To promote it, update the featured post, remove `hidden` from the blog section in `index.html`
+and add an ordinary link to `/blog/` in the homepage navigation.
