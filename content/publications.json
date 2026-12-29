@@ -7,13 +7,14 @@
     "note": "Best Presentation Award, [Learn@Deploy Workshop](https://learn-at-deploy.github.io/) at CoRL 2026",
     "image": "thumbs/i3l.avif",
     "alt": "A mobile robot reaches over a kitchen counter.",
+    "video": "thumbs/i3l.mp4",
     "links": {
       "Paper": "https://i-3l.github.io/static/paper.pdf",
       "arXiv": "https://arxiv.org/abs/2610.17748",
       "Website": "https://i-3l.github.io/",
       "Code": "https://github.com/i-3l/I3L",
       "Summary": "https://x.com/wensi_ai/status/2115885219815493909",
-      "Demo": "/assets/i3l.mp4"
+      "Video": "/assets/i3l.mp4"
     }
   },
   {
@@ -23,13 +24,14 @@
     "venue": "Conference on Computer Vision and Pattern Recognition (CVPR) 2026",
     "image": "thumbs/chord.avif",
     "alt": "A bird lands on a character’s hand in a generated landscape.",
-    "video": "chord.mp4",
+    "video": "thumbs/chord.mp4",
     "links": {
       "Paper": "https://arxiv.org/pdf/2601.04194",
       "arXiv": "https://arxiv.org/abs/2601.04194",
       "Website": "https://yanzhelyu.github.io/chord/",
       "Code": "https://github.com/yanzhelyu/CHORDCode",
-      "Summary": "https://x.com/gengchen01/status/2012271384010047956"
+      "Summary": "https://x.com/gengchen01/status/2012271384010047956",
+      "Video": "/assets/chord.mp4"
     }
   },
   {
@@ -40,13 +42,14 @@
     "note": "Best Paper Award, [SRRA Workshop](https://www.dynsyslab.org/icra2026-workshop-on-semantics-for-reliable-robot-autonomy/) at ICRA 2026",
     "image": "thumbs/dream2flow.avif",
     "alt": "Colored 3D trajectories trace a drawer opening.",
-    "video": "dream2flow.mp4",
+    "video": "thumbs/dream2flow.mp4",
     "links": {
       "Paper": "https://dream2flow.github.io/paper.pdf",
       "arXiv": "https://arxiv.org/abs/2512.24766",
       "Website": "https://dream2flow.github.io/",
       "Code": "https://github.com/KDharmarajanDev/Dream2Flow/",
-      "Summary": "https://x.com/wenlong_huang/status/2035032566529712244"
+      "Summary": "https://x.com/wenlong_huang/status/2035032566529712244",
+      "Video": "/assets/dream2flow.mp4"
     }
   },
   {
@@ -60,13 +63,14 @@
     },
     "image": "thumbs/rovi.avif",
     "alt": "Paired robot views of drawer, toy and cup manipulation tasks.",
+    "video": "thumbs/rovi.mp4",
     "links": {
       "Paper": "https://arxiv.org/pdf/2409.03403",
       "arXiv": "https://arxiv.org/abs/2409.03403",
       "Website": "https://rovi-aug.github.io/",
       "Code": "https://github.com/BerkeleyAutomation/rovi-aug",
       "Summary": "https://twitter.com/Chenfeng_X/status/1831731664810340419",
-      "Demo": "/assets/rovi.mp4"
+      "Video": "/assets/rovi.mp4"
     }
   },
   {

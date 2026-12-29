@@ -30,8 +30,10 @@ class Page(HTMLParser):
         if self.path == INDEX.relative_to(ROOT):
             if tag == "video":
                 self.videos.add(attrs.get("src"))
-                if attrs.get("preload") != "none" or "autoplay" in attrs or not attrs.get("poster"):
-                    failures.append("Use video posters with preload=none and no autoplay")
+                required = {"muted", "playsinline", "loop", "controls", "data-autoplay"}
+                if (attrs.get("preload") != "none" or not attrs.get("poster")
+                        or not required.issubset(attrs) or "autoplay" in attrs):
+                    failures.append("Keep previews muted, inline, looping and started by the viewport observer")
             if tag == "img" and ("alt" not in attrs or attrs["src"].lower().endswith(".gif")):
                 failures.append(f"Expected a still image with alt text: {attrs['src']}")
 
@@ -64,7 +66,8 @@ except (ValueError, KeyError, AttributeError, TypeError, OSError) as exc:
 pages = {p: Page(p) for p in [*ROOT.glob("*.html"), *(ROOT / "blog").rglob("*.html")]}
 for page in pages.values():
     page.check()
-for video in ("/assets/chord.mp4", "/assets/dream2flow.mp4"):
+for project in ("i3l", "chord", "dream2flow", "rovi"):
+    video = f"/assets/thumbs/{project}.mp4"
     if video not in pages[INDEX].videos:
         failures.append(f"Missing inline video: {video}")
 for path in ("CNAME", "robots.txt", "favicon.ico", "blog/post-template.html", "blog/giscus-loader.js",

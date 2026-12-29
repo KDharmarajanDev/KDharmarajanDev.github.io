@@ -1,5 +1,8 @@
 # Karthik Dharmarajan’s research site
 
+The site serves plain HTML, CSS and one small deferred script. All four research demos play
+silently in view. Each preview runs the full length of the original clip.
+
 The root is ready to serve as static files. No package installation or server-side rendering is needed.
 Use Python 3.9+ for the optional editing commands. The homepage is readable with JavaScript disabled.
 
@@ -39,16 +42,35 @@ before the next item. Then run `python3 scripts/update.py` and `python3 scripts/
   like `links` for press. Link labels and order are yours to choose.
 - For an image, save a small still under `assets/thumbs/` and add both `"image": "thumbs/short-name.webp"`
   and `"alt": "What the figure shows"`. A 750–960 px wide image usually suffices. Keep the original demo
-  accessible with a `Demo` link such as `/assets/short-name.mp4`. Only CHORD and Dream2Flow use inline video.
+  accessible with a `Video` link such as `/assets/short-name.mp4`. For automatic playback, add
+  `"video": "thumbs/short-name.mp4"` with a small silent H.264 MP4. The image becomes its poster.
+  Click, tap or use the keyboard to pause or resume. Reduced motion disables automatic starts.
 - GitHub links work immediately. To refresh the optional [star snapshot](content/stars.json) and homepage
   together, run `python3 scripts/update-github-stars.py`. It uses the public GitHub API, optionally with
   `GITHUB_TOKEN` or `GH_TOKEN`, and preserves existing counts if any request fails.
+
+## Prepare a video preview
+
+Keep the original in `assets/`. If you already have a small silent MP4 and a poster, copy them into
+`assets/thumbs/` and skip this step. Otherwise these optional FFmpeg commands make a preview and
+a still. Replace `short-name` with the project ID. The commands leave existing files intact.
+
+```sh
+ffmpeg -n -i assets/short-name.mp4 -an -vf "scale='min(640,iw)':-2:flags=lanczos,setsar=1" \
+  -c:v libx264 -preset slower -crf 23 -pix_fmt yuv420p -movflags +faststart assets/thumbs/short-name.mp4
+ffmpeg -n -ss 1 -i assets/short-name.mp4 -frames:v 1 -vf "scale='min(800,iw)':-2:flags=lanczos" \
+  -c:v libwebp -quality 88 assets/thumbs/short-name.webp
+```
+
+To loop just one experiment, add `-ss 3` before `-i` and `-t 10` after the input filename in the first
+command. This example starts at 3 seconds and plays for 10 seconds. Choose a clear poster frame by
+adjusting `-ss` in the second command.
 
 ## Other changes
 
 | Change | Where |
 | --- | --- |
-| Bio, profile links, page structure | [index.html](index.html) outside the two marked generated blocks |
+| Bio, profile links, page structure | [index.html](index.html) outside the marked generated blocks |
 | Portrait | Replace both sizes of `karthik` in [assets/thumbs/](assets/thumbs/) and update dimensions if necessary |
 | CV and résumé | Replace the corresponding PDFs under [assets/](assets/) at their existing URLs |
 | Appearance | [styles.css](styles.css) and [blog/blog.css](blog/blog.css) |

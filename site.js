@@ -27,18 +27,53 @@ if (button) {
   });
 }
 
-// Keep the preview unobscured until play. Without JS the native controls remain.
-for (const video of document.querySelectorAll(".publication-media video")) {
-  const play = document.createElement("button");
-  play.type = "button";
-  play.className = "play";
-  play.setAttribute("aria-label", "Play video for " + video.closest("article").querySelector("h3").textContent);
-  play.addEventListener("click", () => {
-    play.remove();
-    video.controls = true;
-    video.focus({ preventScroll: true });
-    video.play().catch(() => { /* The native controls remain available for retry. */ });
-  });
+// Start silent previews only in view. Without JS the native controls remain.
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+for (const video of document.querySelectorAll("video[data-autoplay]")) {
+  if (!("IntersectionObserver" in window)) break;
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "play";
+  const name = video.closest("article")?.querySelector("h3")?.textContent || video.getAttribute("aria-label");
+  let visible = false;
+  let enabled = !motion.matches;
+  let userPaused = false;
+
+  function label() {
+    toggle.classList.toggle("playing", !video.paused);
+    toggle.setAttribute("aria-label", (video.paused ? "Play " : "Pause ") + name);
+  }
+
+  function sync() {
+    if (enabled && visible && !document.hidden) {
+      video.play().catch(label); // Autoplay can be blocked. Leave the play button available.
+    } else {
+      video.pause();
+    }
+  }
+
   video.controls = false;
-  video.after(play);
+  video.muted = true;
+  video.after(toggle);
+  video.addEventListener("play", label);
+  video.addEventListener("pause", label);
+  label();
+  toggle.addEventListener("click", () => {
+    enabled = video.paused;
+    userPaused = !enabled;
+    if (enabled) visible = true; // A click can start even a partially visible clip.
+    sync();
+  });
+  motion.addEventListener?.("change", () => {
+    enabled = !motion.matches && !userPaused;
+    sync();
+  });
+  document.addEventListener("visibilitychange", sync);
+  // Avoid competing with the current demo for a sliver of the next one.
+  const observer = new IntersectionObserver(entries => {
+    const entry = entries[entries.length - 1];
+    visible = entry.isIntersecting && (entry.intersectionRatio >= 1 / 3 || !video.paused);
+    sync();
+  }, { threshold: [0, 1 / 3] });
+  observer.observe(video);
 }

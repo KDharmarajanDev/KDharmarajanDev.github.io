@@ -115,7 +115,7 @@ def media(paper):
     if "video" in paper:
         video = "/assets/" + escape(paper["video"])
         tag = (f'<video src="{video}" poster="{src}" aria-label="{alt}" '
-               'preload="none" loading="lazy" controls muted playsinline loop></video>')
+               'preload="none" loading="lazy" controls muted playsinline loop data-autoplay></video>')
     else:
         tag = f'<img src="{src}" alt="{alt}" loading="lazy" decoding="async" />'
     return f'<div class="publication-media">{tag}</div>'

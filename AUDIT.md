@@ -1,50 +1,55 @@
-# Homepage performance audit
+# Optimized original performance audit
 
-Measured locally on December 27, 2026 against `8ffc875`, the latest default-branch commit at the time.
-The measurements apply to the optimized baseline layout. Other layouts may bring different images
-near the viewport and therefore vary in initial bytes.
+The site at `8ffc875` already served static HTML. Its main cost was media. Four MP4s
+could download before they were visible, five animated GIFs added 31.9 MB on scroll, and
+the 1847 × 1880 portrait weighed 1.31 MB. Five homepage scripts handled appearance, author
+links, GitHub star counts and news.
 
-## Results
+## Cold visits with autoplay
 
-Median response body sizes over three cold visits in headless Chrome 159, in decimal MB.
+Median uncompressed response bodies over three local visits in Chrome 159. The comparisons
+use decimal MB. The original was measured on December 27 and this branch on December 29, 2026.
 
-| Visit | Original | Optimized | Reduction |
+| Visit | Original | This branch | Fewer bytes |
 | --- | ---: | ---: | ---: |
-| Desktop, first view | 12.096 MB | 0.207 MB | 98.3% |
-| Mobile, first view | 6.902 MB | 0.144 MB | 97.9% |
-| Desktop, scrolled to end | 54.052 MB | 0.771 MB | 98.6% |
-| Mobile, scrolled to end | 48.858 MB | 0.771 MB | 98.4% |
+| Desktop, first view | 12.096 MB | 0.209 MB | 98.3% |
+| Mobile, first view | 6.902 MB | 0.146 MB | 97.9% |
+| Desktop, scrolled to end | 54.052 MB | 6.655 MB | 87.7% |
+| Mobile, scrolled to end | 48.858 MB | 6.655 MB | 86.4% |
 
-The previous page was already static. Four autoplaying videos fetched data immediately,
-including for projects far below the fold. Scrolling loaded five animated GIFs totaling
-31.9 MB. The original 1.31 MB portrait was 1847 × 1880 pixels. JavaScript walked the DOM
-to link authors, decorate resources and show star counts.
+This layout starts with a longer biography and news. At the test sizes the first video
+was below the fold. The full scroll includes all four full-length silent previews, which
+together use 5.88 MB.
 
-## Changes
+## What changed
 
-- The portrait now uses responsive 360 px and 720 px WebP files. AVIF posters and WebP stills
-  replace large images and GIFs on the page. The original media and PDF URLs remain intact.
-- CHORD and Dream2Flow are inline MP4s with posters and `preload="none"`. They play on request.
-  The other motion demos open via links. The numbers above exclude deliberate playback, PDF opens
-  and other link visits. No video or GIF was requested on the optimized test scrolls.
-- The static authoring helper writes ordinary links and cached star counts into the HTML. A native
-  disclosure shows earlier news without JavaScript. One small deferred script handles the theme
-  control and enhanced play buttons. A short inline check restores dark mode before first paint.
-- The stylesheet no longer carries duplicate themes, large blur filters, long archive transitions
-  or repeated icon masks. Giscus is requested only when a reader selects comments on a post.
+- Responsive 360 px and 720 px WebP portraits replace the large JPEG on the homepage.
+  AVIF posters and WebP stills replace large images and animated GIFs. Original media,
+  résumé and CV files keep their existing addresses.
+- The four MP4 previews keep the original frame rates. They have no audio track and use
+  640 px wide H.264 video with the MP4 index at the start. Playback begins when a third of
+  a clip is visible and pauses offscreen or in a hidden tab. A manual pause persists across
+  scrolling. Reduced motion and browser autoplay restrictions allow manual playback.
+- Author links and star counts are in the initial HTML. One deferred script handles the
+  interactive controls. A small inline check restores the saved theme before first paint.
+  News, citations and resource links work without JavaScript. Blog comments load on request.
 
-## How to compare
+The previews preserve each clip’s full running time. Each **Video** link opens the full original.
+As a compression check, the four previews averaged 96.7–97.6 VMAF per clip at 320 px wide
+against matching, resized source frames. This comparison covers only frames in each preview.
+It does not measure the reading experience or account for different displays.
 
-Serve each commit at its own root on loopback, with correct media MIME types, byte-range support
-and no compression. Disable caching. Use fresh browser contexts at 1440 × 900 (1×) and 390 × 844
-(3× mobile emulation). Sum Chrome DevTools Protocol `Network.dataReceived.dataLength` per document,
-excluding data URLs. Sample 2.5 seconds after the load event. Scroll in 600 px increments every
-70 ms to the end and sample again after 1 second. These are local payload measurements. Video
-buffering varies between runs. Actual network transfer and load times depend on hosting, compression,
-connection, browser and device. Neither a production deployment nor a field speed test was performed.
+## Measurement and verification
 
-The comparison checked all 15 publication entries, the bio, six dated updates, 141 distinct
-external or PDF links, author order and superscripts against the original rendered page. Both
-themes passed automated axe checks on the baseline homepage. The news archive worked with
-JavaScript disabled. Browser layout checks covered 320–1720 px. The local checks do not establish
-that external sites are up, and the Giscus network call was stubbed during testing.
+Serve each revision separately on loopback with byte ranges and no compression. Use an empty
+cache, a fresh context and normal motion settings. Desktop was 1440 × 900 at 1× and mobile
+was 390 × 844 at 3×. Sum Chrome DevTools Protocol `Network.dataReceived.dataLength`, excluding
+data URLs. Sample 2.5 seconds after load. Scroll 600 px every 70 ms to the end and sample
+again after one second. No destination links were opened during measurement. Real transfer
+sizes and timing depend on caching, compression, buffering, connection and device.
+
+The local comparison matched 15 papers, six updates, both biography paragraphs, author
+order and superscripts, and 141 distinct external or PDF links against the earlier site.
+Both themes passed automated axe checks on the homepage. Responsive checks covered widths
+from 320 to 1720 px. Tests also exercised playback, reduced motion, the news archive without
+JavaScript and the blog. External destinations were not audited and Giscus was stubbed.
