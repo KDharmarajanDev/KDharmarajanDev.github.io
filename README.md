@@ -45,6 +45,9 @@ before the next item. Then run `python3 scripts/update.py` and `python3 scripts/
   accessible with a `Video` link such as `/assets/short-name.mp4`. For automatic playback, add
   `"video": "thumbs/short-name.mp4"` with a small silent H.264 MP4. The image becomes its poster.
   Click, tap or use the keyboard to pause or resume. Reduced motion disables automatic starts.
+  Hover, focus or pause the clip to reveal the original `Video` link. For a still thumbnail with
+  a full-size GIF, add a `Demo` link such as `/assets/short-name.gif`. This makes the image
+  clickable. External video links stay in the paper’s row of resources.
 - GitHub links work immediately. To refresh the optional [star snapshot](content/stars.json) and homepage
   together, run `python3 scripts/update-github-stars.py`. It uses the public GitHub API, optionally with
   `GITHUB_TOKEN` or `GH_TOKEN`, and preserves existing counts if any request fails.
@@ -74,7 +77,7 @@ adjusting `-ss` in the second command.
 | Portrait | Replace both sizes of `karthik` in [assets/thumbs/](assets/thumbs/) and update dimensions if necessary |
 | CV and résumé | Replace the corresponding PDFs under [assets/](assets/) at their existing URLs |
 | Appearance | [styles.css](styles.css) and [blog/blog.css](blog/blog.css) |
-| Theme and inline video controls | [site.js](site.js) |
+| Theme, news and inline video controls | [site.js](site.js) |
 | Blog | [Blog guide](blog/README.md) and `python3 scripts/new-post.py "Post title"` |
 
 ## Preview and save

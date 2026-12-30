@@ -1,4 +1,4 @@
-# Optimized original performance audit
+# Original styling and optimized media
 
 The site at `8ffc875` already served static HTML. Its main cost was media. Four MP4s
 could download before they were visible, five animated GIFs added 31.9 MB on scroll, and
@@ -12,13 +12,13 @@ use decimal MB. The original was measured on December 27 and this branch on Dece
 
 | Visit | Original | This branch | Fewer bytes |
 | --- | ---: | ---: | ---: |
-| Desktop, first view | 12.096 MB | 0.209 MB | 98.3% |
-| Mobile, first view | 6.902 MB | 0.146 MB | 97.9% |
-| Desktop, scrolled to end | 54.052 MB | 6.655 MB | 87.7% |
-| Mobile, scrolled to end | 48.858 MB | 6.655 MB | 86.4% |
+| Desktop, first view | 12.096 MB | 0.208 MB | 98.3% |
+| Mobile, first view | 6.902 MB | 0.160 MB | 97.7% |
+| Desktop, scrolled to end | 54.052 MB | 6.680 MB | 87.6% |
+| Mobile, scrolled to end | 48.858 MB | 6.715 MB | 86.3% |
 
-This layout starts with a longer biography and news. At the test sizes the first video
-was below the fold. The full scroll includes all four full-length silent previews, which
+The restored layout keeps the original biography, timeline and publication rows. The first
+video was below the fold at both test sizes. The full scroll includes all four full-length silent previews, which
 together use 5.88 MB.
 
 ## What changed
@@ -34,7 +34,8 @@ together use 5.88 MB.
   interactive controls. A small inline check restores the saved theme before first paint.
   News, citations and resource links work without JavaScript. Blog comments load on request.
 
-The previews preserve each clip’s full running time. Each **Video** link opens the full original.
+The previews preserve each clip’s full running time. Hover, pause or focus a video to reveal
+the **Video** link to its full-size source. The five still demo thumbnails open the original GIFs.
 As a compression check, the four previews averaged 96.7–97.6 VMAF per clip at 320 px wide
 against matching, resized source frames. This comparison covers only frames in each preview.
 It does not measure the reading experience or account for different displays.
@@ -50,6 +51,18 @@ sizes and timing depend on caching, compression, buffering, connection and devic
 
 The local comparison matched 15 papers, six updates, both biography paragraphs, author
 order and superscripts, and 141 distinct external or PDF links against the earlier site.
-Both themes passed automated axe checks on the homepage. Responsive checks covered widths
-from 320 to 1720 px. Tests also exercised playback, reduced motion, the news archive without
-JavaScript and the blog. External destinations were not audited and Giscus was stubbed.
+Responsive checks covered widths from 320 to 1720 px. Tests also exercised playback,
+reduced motion, the news archive without JavaScript and the blog. External destinations
+were not audited and Giscus was stubbed.
+
+## Visual comparison
+
+The previous live site (`c9334d3`) and the later source (`8ffc875`) used the same stylesheet.
+The comparison used the later source so both pages included the I3L award and SRRA link.
+At 390, 820 and 1440 px in light and dark mode, all 213 measured elements matched in
+geometry, type and color. With the portrait and publication media masked, the full-page
+screenshots differed by at most two pixels per image, each by at most 2 of 255 per channel.
+
+The original and restored pages produced the same automated accessibility warnings.
+Some inline links rely on color, and the light theme’s “Earlier updates” label has low
+contrast on desktop. The original styling is preserved in both cases.

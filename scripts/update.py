@@ -53,13 +53,14 @@ def prose(text):
     return "".join(parts)
 
 
-def news_list(items):
-    lines = ['<ol class="news-list">']
+def news_list(items, archive=False):
+    classes = "news-list news-timeline" + (" news-timeline--archive" if archive else "")
+    lines = [f'<ol class="{classes}">']
     for item in items:
         month = date.fromisoformat(item["date"] + "-01")
         label = month.strftime("%b %Y")
-        lines.append(f'  <li><time datetime="{item["date"]}">{label}</time>'
-                     f'<span>{prose(item["text"])}</span></li>')
+        lines.append(f'  <li><time class="news-date" datetime="{item["date"]}">{label}</time>'
+                     f'<span class="news-text">{prose(item["text"])}</span></li>')
     return "\n".join(lines + ["</ol>"])
 
 
@@ -67,8 +68,19 @@ def news(items):
     items = sorted(items, key=lambda item: item["date"], reverse=True)
     result = news_list(items[:RECENT])
     if len(items) > RECENT:
-        result += ('\n<details id="earlier-updates">\n  <summary>Earlier updates</summary>\n'
-                   + indent(news_list(items[RECENT:]), "  ") + "\n</details>")
+        archive = news_list(items[RECENT:], archive=True)
+        result += f"""
+<div class="news-archive-panel" id="earlier-updates">
+  <div class="news-archive-inner">
+{indent(archive, "    ")}
+  </div>
+</div>
+<div class="timeline-reveal">
+  <button class="timeline-toggle" type="button" aria-expanded="false" aria-controls="earlier-updates" disabled>
+    <span>Earlier updates</span>
+    <span class="timeline-toggle-icon" aria-hidden="true"></span>
+  </button>
+</div>"""
     return result
 
 
@@ -82,7 +94,7 @@ def author(text, profiles):
     if name not in profiles:
         print(f"Unlinked author: {name}. Add a URL or null to authors.json.", file=sys.stderr)
     if profiles.get(name):
-        label = anchor(profiles[name], label)
+        label = anchor(profiles[name], label, "author-link")
     if name == OWNER:
         label = f"<strong>{label}</strong>"
     return label + (f"<sup>{mark}</sup>" if mark else "")
@@ -95,17 +107,27 @@ def repository(url):
 
 def resource(label, url, stars):
     text = escape(label)
-    count = stars["repos"].get(repository(url))
+    kind = label.lower()
+    css = "text-link"
+    if kind in {"paper", "arxiv", "website", "code", "summary", "video"}:
+        css += " resource-link--" + kind
+    if kind == "summary":
+        text = ('<svg class="resource-icon" viewBox="0 0 24 24" aria-hidden="true">'
+                '<path d="M18.9 2h3.7l-8.1 9.2L24 22h-7.4l-5.8-7.6L4.2 22H.5l8.6-9.8L0 2h7.6l5.2 6.9zm-1.3 18.1h2L6.5 3.8H4.4z"/></svg>' + text)
+    repo = repository(url)
+    if repo:
+        css += " code-link"
+    count = stars["repos"].get(repo)
     if count is not None:
         if type(count) is not int or count < 0:
             raise ValueError(f"invalid star count for {url}")
         updated = date.fromisoformat(stars["updatedAt"][:10])
         text += (f' <span class="github-stars" title="Updated {updated}" role="img" '
-                 f'aria-label="{count:,} GitHub stars, updated {updated}">★ {count:,}</span>')
-    return anchor(url, text, "text-link")
+                 f'aria-label="{count:,} GitHub stars, updated {updated}">{count:,}</span>')
+    return anchor(url, text, css)
 
 
-def media(paper):
+def media(paper, original):
     if "image" not in paper:
         if "video" in paper:
             raise ValueError("video requires a poster image")
@@ -114,17 +136,27 @@ def media(paper):
     alt = escape(paper["alt"])
     if "video" in paper:
         video = "/assets/" + escape(paper["video"])
-        tag = (f'<video src="{video}" poster="{src}" aria-label="{alt}" '
+        tag = (f'<video class="publication-video" src="{video}" poster="{src}" aria-label="{alt}" '
                'preload="none" loading="lazy" controls muted playsinline loop data-autoplay></video>')
     else:
         tag = f'<img src="{src}" alt="{alt}" loading="lazy" decoding="async" />'
+    if original:
+        if "video" in paper:
+            tag += anchor(original, "Video", "original-video")
+        else:
+            tag = anchor(original, tag, "original-demo")
     return f'<div class="publication-media">{tag}</div>'
 
 
 def publication(paper, profiles, stars):
     title = escape(paper["title"])
     authors = ", ".join(author(name, profiles) for name in paper["authors"].split(","))
-    links = paper["links"]
+    links = paper["links"].copy()
+    # Link full-size local media from the thumbnail. Keep external videos in the resource row.
+    key = "Video" if "video" in paper else "Demo"
+    original = None
+    if "image" in paper and links.get(key, "").startswith("/assets/"):
+        original = links.pop(key)
     primary = links.get("Paper") or links.get("Website")
     heading = anchor(primary, title) if primary else title
     copy = [
@@ -143,7 +175,7 @@ def publication(paper, profiles, stars):
         copy.append("</div>")
     return "\n".join([
         f'<article class="publication" id="{paper["id"]}">',
-        indent(media(paper), "  "),
+        indent(media(paper, original), "  "),
         '  <div class="publication-copy">',
         indent("\n".join(copy), "    "),
         "  </div>",

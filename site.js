@@ -6,6 +6,7 @@ function syncTheme() {
   const dark = root.dataset.theme === "dark";
   const label = dark ? "Switch to light mode" : "Switch to dark mode";
   button.title = label;
+  button.setAttribute("aria-pressed", String(dark));
   button.setAttribute("aria-label", label);
   document.querySelector('meta[name="theme-color"]').content =
     getComputedStyle(document.body).backgroundColor;
@@ -25,6 +26,28 @@ if (button) {
     syncTheme();
     window.dispatchEvent(new CustomEvent("site-theme-change", { detail: theme }));
   });
+}
+
+// All entries remain readable if scripting is unavailable.
+const timeline = document.querySelector(".timeline-toggle");
+if (timeline) {
+  const panel = document.getElementById(timeline.getAttribute("aria-controls"));
+  function expandNews(open) {
+    timeline.setAttribute("aria-expanded", String(open));
+    panel.setAttribute("aria-hidden", String(!open));
+    panel.toggleAttribute("inert", !open);
+    panel.classList.toggle("is-open", open);
+  }
+
+  // As the archive grows, allow the expanded panel to fit every entry.
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(([entry]) => {
+      panel.style.setProperty("--archive-height", Math.ceil(entry.contentRect.height) + "px");
+    }).observe(panel.firstElementChild);
+  }
+  expandNews(false);
+  timeline.disabled = false;
+  timeline.addEventListener("click", () => expandNews(timeline.getAttribute("aria-expanded") !== "true"));
 }
 
 // Start silent previews only in view. Without JS the native controls remain.
