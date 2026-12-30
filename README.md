@@ -46,7 +46,7 @@ before the next item. Then run `python3 scripts/update.py` and `python3 scripts/
   `"video": "thumbs/short-name.mp4"` with a small silent H.264 MP4. The image becomes its poster.
   Click, tap or use the keyboard to pause or resume. Reduced motion disables automatic starts.
   For an animated GIF, add `"Demo": "/assets/short-name.gif"` inside `links` and set `video`
-  to its MP4 conversion. Hover, focus or pause a preview to reveal its original GIF or video.
+  to its MP4 conversion. Browsers without video support show a link to the original file.
   External video links stay in the paper’s row of resources.
 - GitHub links work immediately. To refresh the optional [star snapshot](content/stars.json) and homepage
   together, run `python3 scripts/update-github-stars.py`. It uses the public GitHub API, optionally with

@@ -136,15 +136,14 @@ def media(paper, original):
     alt = escape(paper["alt"])
     if "video" in paper:
         video = "/assets/" + escape(paper["video"])
+        # Browsers that support video show only the preview and its playback control.
+        fallback = anchor(original, "Open original demo") if original else ""
         tag = (f'<video class="publication-video" src="{video}" poster="{src}" aria-label="{alt}" '
-               'preload="none" loading="lazy" controls muted playsinline loop data-autoplay></video>')
+               'preload="none" loading="lazy" controls muted playsinline loop data-autoplay>'
+               f'{fallback}</video>')
     else:
         tag = f'<img src="{src}" alt="{alt}" loading="lazy" decoding="async" />'
-    if original:
-        if "video" in paper:
-            label = "GIF" if original.lower().endswith(".gif") else "Video"
-            tag += anchor(original, label, "original-video")
-        else:
+        if original:
             tag = anchor(original, tag, "original-demo")
     return f'<div class="publication-media">{tag}</div>'
 
@@ -153,7 +152,7 @@ def publication(paper, profiles, stars):
     title = escape(paper["title"])
     authors = ", ".join(author(name, profiles) for name in paper["authors"].split(","))
     links = paper["links"].copy()
-    # Link full-size local media from the thumbnail. Keep external videos in the resource row.
+    # Reserve the original local file for fallback. Keep external videos in the resource row.
     original = None
     if "image" in paper:
         for key in ("Demo", "Video"):

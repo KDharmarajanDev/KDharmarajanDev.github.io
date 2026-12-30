@@ -36,8 +36,8 @@ After scrolling, the nine full-length, silent MP4s accounted for 7.60 MB.
   interactive controls. A small inline check restores the saved theme before first paint.
   News, citations and resource links work without JavaScript. Blog comments load on request.
 
-The previews preserve each clip’s full running time. Hover, pause or focus a video to reveal
-the **Video** or **GIF** link to its original source.
+The previews preserve each clip’s full running time. The original files remain at their
+existing URLs. Browsers without video support display a fallback link in the video’s place.
 
 ## Animated demos
 

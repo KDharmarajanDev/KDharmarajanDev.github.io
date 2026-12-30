@@ -805,22 +805,6 @@ textarea {
   height: 100%;
 }
 
-.original-video {
-  position: absolute;
-  top: 0.45rem;
-  left: 0.45rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 0.3rem;
-  color: white;
-  background: #111d;
-  font-size: 0.8rem;
-}
-
-.publication-media:not(:hover, :focus-within) .play.playing + .original-video {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .play {
   position: absolute;
   inset: 0;
