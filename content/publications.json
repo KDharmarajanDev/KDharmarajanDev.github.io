@@ -79,6 +79,7 @@
     "authors": "Zachary Tam, Karthik Dharmarajan, Tianshuang Qiu, Yahav Avigal, Jeffrey Ichnowski, Ken Goldberg",
     "venue": "International Conference on Intelligent Robots and Systems (IROS) 2024",
     "image": "thumbs/bomp.webp",
+    "video": "thumbs/bomp.mp4",
     "alt": "A robot arm follows a planned path into a storage bin.",
     "links": {
       "Paper": "https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10801312",
@@ -92,6 +93,7 @@
     "authors": "Lawrence Yunliang Chen*, Kush Hari*, Karthik Dharmarajan*, Chenfeng Xu, Quan Vuong, Ken Goldberg",
     "venue": "Robotics: Science and Systems (RSS) 2024",
     "image": "thumbs/mirage.webp",
+    "video": "thumbs/mirage.mp4",
     "alt": "Gripper and robot substitutions in a transfer experiment.",
     "links": {
       "Paper": "https://www.roboticsproceedings.org/rss20/p069.pdf",
@@ -112,6 +114,7 @@
       "MIT Technology Review": "https://www.technologyreview.com/2024/02/22/1088780/watch-this-robot-as-it-learns-to-stitch-up-wounds/"
     },
     "image": "thumbs/stitch.webp",
+    "video": "thumbs/stitch.mp4",
     "alt": "Numbered suture targets between two robotic instruments.",
     "links": {
       "Paper": "https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10585751",
@@ -132,6 +135,7 @@
       "The Decoder": "https://the-decoder.com/orbit-surgical-uses-nvidias-physics-simulation-and-ray-tracing-to-train-surgical-robots/"
     },
     "image": "thumbs/orbit.webp",
+    "video": "thumbs/orbit.mp4",
     "alt": "Simulated surgical instruments manipulating a vessel.",
     "links": {
       "Paper": "https://ieeexplore.ieee.org/document/10611637",
@@ -215,6 +219,7 @@
     "venue": "Conference on Robot Learning (CoRL) 2022",
     "note": "Oral Presentation, Top 6.5%",
     "image": "thumbs/fleetdagger.webp",
+    "video": "thumbs/fleetdagger.mp4",
     "alt": "A simulated robot fleet next to physical arms sorting blocks.",
     "links": {
       "Paper": "https://proceedings.mlr.press/v205/hoque23a/hoque23a.pdf",

@@ -1,6 +1,6 @@
 # Karthik Dharmarajan’s research site
 
-The site serves plain HTML, CSS and one small deferred script. All four research demos play
+The site serves plain HTML, CSS and one small deferred script. All nine research demos play
 silently in view. Each preview runs the full length of the original clip.
 
 The root is ready to serve as static files. No package installation or server-side rendering is needed.
@@ -45,9 +45,9 @@ before the next item. Then run `python3 scripts/update.py` and `python3 scripts/
   accessible with a `Video` link such as `/assets/short-name.mp4`. For automatic playback, add
   `"video": "thumbs/short-name.mp4"` with a small silent H.264 MP4. The image becomes its poster.
   Click, tap or use the keyboard to pause or resume. Reduced motion disables automatic starts.
-  Hover, focus or pause the clip to reveal the original `Video` link. For a still thumbnail with
-  a full-size GIF, add a `Demo` link such as `/assets/short-name.gif`. This makes the image
-  clickable. External video links stay in the paper’s row of resources.
+  For an animated GIF, add `"Demo": "/assets/short-name.gif"` inside `links` and set `video`
+  to its MP4 conversion. Hover, focus or pause a preview to reveal its original GIF or video.
+  External video links stay in the paper’s row of resources.
 - GitHub links work immediately. To refresh the optional [star snapshot](content/stars.json) and homepage
   together, run `python3 scripts/update-github-stars.py`. It uses the public GitHub API, optionally with
   `GITHUB_TOKEN` or `GH_TOKEN`, and preserves existing counts if any request fails.
@@ -68,6 +68,20 @@ ffmpeg -n -ss 1 -i assets/short-name.mp4 -frames:v 1 -vf "scale='min(800,iw)':-2
 To loop just one experiment, add `-ss 3` before `-i` and `-t 10` after the input filename in the first
 command. This example starts at 3 seconds and plays for 10 seconds. Choose a clear poster frame by
 adjusting `-ss` in the second command.
+
+### Convert an animated GIF
+
+The five GIF-based demos use full-length MP4s. For opaque GIFs with even dimensions,
+this command preserves the source resolution and variable frame timing. Replace
+`short-name` with the file name and update the paper’s `video` field as described above.
+
+```sh
+ffmpeg -n -ignore_loop 1 -i assets/short-name.gif -an -vf "format=yuv420p,setsar=1" \
+  -c:v libx264 -preset slower -crf 24 -threads 4 -fps_mode passthrough -enc_time_base demux \
+  -video_track_timescale 10000 -movflags +faststart assets/thumbs/short-name.mp4
+```
+
+Keep the original GIF in place. For BOMP, `-crf 19` preserves more detail in the moving arm.
 
 ## Other changes
 

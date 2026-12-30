@@ -66,7 +66,7 @@ except (ValueError, KeyError, AttributeError, TypeError, OSError) as exc:
 pages = {p: Page(p) for p in [*ROOT.glob("*.html"), *(ROOT / "blog").rglob("*.html")]}
 for page in pages.values():
     page.check()
-for project in ("i3l", "chord", "dream2flow", "rovi"):
+for project in ("i3l", "chord", "dream2flow", "rovi", "bomp", "mirage", "stitch", "orbit", "fleetdagger"):
     video = f"/assets/thumbs/{project}.mp4"
     if video not in pages[INDEX].videos:
         failures.append(f"Missing inline video: {video}")
@@ -76,4 +76,5 @@ for path in ("CNAME", "robots.txt", "favicon.ico", "blog/post-template.html", "b
         failures.append(f"Missing {path}")
 if failures:
     raise SystemExit("Offline checks failed:\n- " + "\n- ".join(failures))
-print(f"Checked {len(pages)} pages, {len(papers)} papers and {len(read('news'))} updates.")
+print(f"Checked {len(pages)} pages, {len(papers)} papers, {len(pages[INDEX].videos)} inline videos "
+      f"and {len(read('news'))} updates.")

@@ -142,7 +142,8 @@ def media(paper, original):
         tag = f'<img src="{src}" alt="{alt}" loading="lazy" decoding="async" />'
     if original:
         if "video" in paper:
-            tag += anchor(original, "Video", "original-video")
+            label = "GIF" if original.lower().endswith(".gif") else "Video"
+            tag += anchor(original, label, "original-video")
         else:
             tag = anchor(original, tag, "original-demo")
     return f'<div class="publication-media">{tag}</div>'
@@ -153,10 +154,12 @@ def publication(paper, profiles, stars):
     authors = ", ".join(author(name, profiles) for name in paper["authors"].split(","))
     links = paper["links"].copy()
     # Link full-size local media from the thumbnail. Keep external videos in the resource row.
-    key = "Video" if "video" in paper else "Demo"
     original = None
-    if "image" in paper and links.get(key, "").startswith("/assets/"):
-        original = links.pop(key)
+    if "image" in paper:
+        for key in ("Demo", "Video"):
+            if links.get(key, "").startswith("/assets/"):
+                original = links.pop(key)
+                break
     primary = links.get("Paper") or links.get("Website")
     heading = anchor(primary, title) if primary else title
     copy = [
