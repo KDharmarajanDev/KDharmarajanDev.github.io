@@ -175,7 +175,7 @@
   {
     "id": "fogros2",
     "title": "FogROS2: An Adaptive Platform for Cloud and Fog Robotics Using ROS 2",
-    "authors": "Jeffrey Ichnowski*, Kaiyuan Chen*, Karthik Dharmarajan, Simeon Adebola, Michael Danielczuk, Víctor Mayoral-Vilches, Nikhil Jha, Hugo Zhan, Edith LLontop, Derek Xu, John Kubiatowicz, Ion Stoica, Joseph Gonzalez, Ken Goldberg",
+    "authors": "Jeffrey Ichnowski*, Kaiyuan Chen*, Karthik Dharmarajan, Simeon Adebola, Michael Danielczuk, Víctor Mayoral-Vilches, Nikhil Jha, Hugo Zhan, Edith LLontop, Derek Xu, Camilo Buscaron, John Kubiatowicz, Ion Stoica, Joseph Gonzalez, Ken Goldberg",
     "venue": "International Conference on Robotics and Automation (ICRA) 2023",
     "coverage": {
       "TechCrunch": "https://techcrunch.com/2022/05/23/fogros-brings-robotic-cloud-computing-to-the-robot-operating-system/"
