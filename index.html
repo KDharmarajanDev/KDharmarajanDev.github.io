@@ -16,12 +16,20 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://kdharmarajan.com/" />
     <link rel="canonical" href="https://kdharmarajan.com/" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="./favicon.ico" />
     <script>
       try { if (localStorage.getItem("site-theme") === "dark") document.documentElement.dataset.theme = "dark" } catch {}
     </script>
-    <link rel="stylesheet" href="/styles.css?v=20261230-2" />
-    <script src="/site.js?v=20261230-1" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=20270101-1" />
+    <script src="./site.js?v=20261230-1" defer></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./research-3d/vendor/three/three.module.min.js",
+          "three/addons/": "./research-3d/vendor/three/addons/"
+        }
+      }
+    </script>
     <title>Karthik Dharmarajan</title>
   </head>
   <body>
@@ -41,8 +49,19 @@
 
     <!-- Edit the biography and profile links here. For news and publications, see content/. -->
     <header class="hero shell" id="about">
+      <h1>Karthik Dharmarajan</h1>
+      <figure class="hero-photo">
+        <img
+          src="./assets/thumbs/karthik.webp"
+          srcset="./assets/thumbs/karthik.webp 360w, ./assets/thumbs/karthik@2x.webp 720w"
+          sizes="(max-width: 416px) 72vw, 300px"
+          fetchpriority="high"
+          alt="Close-up portrait of Karthik Dharmarajan"
+          width="320"
+          height="320"
+        />
+      </figure>
       <div class="hero-copy">
-        <h1>Karthik Dharmarajan</h1>
         <p>
           I&apos;m a Computer Science PhD student at
           <a class="intro-link" href="https://eecs.berkeley.edu/" target="_blank" rel="noreferrer">UC Berkeley</a>, advised by Professor
@@ -100,18 +119,6 @@
           lookups, editing, translation and replies.
         </div>
       </div>
-
-      <figure class="hero-photo">
-        <img
-          src="/assets/thumbs/karthik.webp"
-          srcset="/assets/thumbs/karthik.webp 360w, /assets/thumbs/karthik@2x.webp 720w"
-          sizes="(max-width: 416px) 72vw, (max-width: 760px) 300px, (max-width: 899px) 84vw, 300px"
-          fetchpriority="high"
-          alt="Close-up portrait of Karthik Dharmarajan"
-          width="320"
-          height="320"
-        />
-      </figure>
     </header>
 
     <main id="main" class="shell">
@@ -164,11 +171,24 @@
       </section>
 
       <section class="section" id="publications" aria-labelledby="publications-heading">
-        <div class="section-heading">
-          <h2 id="publications-heading">Publications</h2>
+        <div id="research-scroll">
+          <div class="research-sticky">
+            <div class="section-heading section-heading--split">
+              <h2 id="publications-heading">Publications</h2>
+              <div class="research-view-switch" role="group" aria-label="Publications view" hidden>
+                <button class="research-view-tab" type="button" data-tour-close aria-controls="publication-list" aria-pressed="true">List</button>
+                <button class="research-view-tab" type="button" data-tour-open aria-controls="research-tour" aria-expanded="false" aria-pressed="false">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 7.5v10L12 23 2 17.5v-10zM2 7.5 12 13l10-5.5M12 13v10"/></svg>
+                  3D Tour
+                </button>
+              </div>
+            </div>
+            <div id="research-tour" role="region" aria-label="Research demonstrations" tabindex="-1" hidden></div>
+            <p data-tour-error role="status" hidden>The tour couldn’t load. You can retry or browse the papers below.</p>
+          </div>
         </div>
 
-        <div class="publication-list">
+        <div class="publication-list" id="publication-list">
           <!-- BEGIN publications -->
           <article class="publication" id="i3l">
             <div class="publication-media"><video class="publication-video" src="/assets/thumbs/i3l.mp4" poster="/assets/thumbs/i3l.avif" aria-label="A mobile robot reaches over a kitchen counter." preload="none" loading="lazy" controls muted playsinline loop data-autoplay><a href="/assets/i3l.mp4" target="_blank" rel="noreferrer">Open original demo</a></video></div>
@@ -401,5 +421,76 @@
         </div>
       </section>
     </main>
+    <script>
+      (() => {
+        const button = document.querySelector("[data-tour-open]");
+        const list = document.querySelector("[data-tour-close]");
+        const papers = document.getElementById("publication-list");
+        const host = document.getElementById("research-tour");
+        const track = document.getElementById("research-scroll");
+        const error = document.querySelector("[data-tour-error]");
+        let tour, pending, chapter;
+        function selectTour(active) {
+          papers.hidden = active;
+          host.hidden = !active;
+          error.hidden = true;
+          list.setAttribute("aria-pressed", String(!active));
+          button.setAttribute("aria-pressed", String(active));
+          button.setAttribute("aria-expanded", String(active));
+        }
+        function showList() {
+          tour?.close();
+          selectTour(false);
+          if (location.hash.startsWith("#tour-")) history.replaceState(null, "", "#publications");
+          track.scrollIntoView({behavior: "instant"});
+          list.focus({preventScroll: true});
+        }
+        function reveal(id) {
+          chapter = id;
+          selectTour(true);
+          if (tour) return tour.open(id);
+          if (pending) return;
+          host.setAttribute("aria-busy", "true");
+          host.textContent = "Loading robot demonstrations…";
+          track.scrollIntoView({behavior: "instant"});
+          const style = document.createElement("link");
+          style.rel = "stylesheet";
+          style.href = "./research-3d/interactive.css?v=15";
+          const styled = new Promise((resolve, reject) => {
+            style.onload = resolve;
+            style.onerror = reject;
+          });
+          document.head.append(style);
+          pending = Promise.all([import("./research-3d/main.js?v=22"), styled])
+            .then(([module]) => {
+              host.removeAttribute("aria-busy");
+              tour = module.createTour(host, track, showList);
+              if (!host.hidden) tour.open(chapter);
+            }).catch(() => {
+              pending = null;
+              style.remove();
+              host.removeAttribute("aria-busy");
+              if (!host.hidden) {
+                showList();
+                if (location.protocol === "file:") {
+                  const preview = document.createElement("a");
+                  preview.href = "http://127.0.0.1:8776/#tour-" + encodeURIComponent(chapter || "");
+                  preview.textContent = "Open the local 3D preview";
+                  error.replaceChildren("This browser needs a web server to load the 3D tour. ", preview);
+                }
+                error.hidden = false;
+              }
+            });
+        }
+        list.parentElement.hidden = false;
+        button.addEventListener("click", () => reveal());
+        list.addEventListener("click", showList);
+        function oldTourLink() {
+          if (location.hash.startsWith("#tour-")) reveal(location.hash.slice(6));
+        }
+        window.addEventListener("hashchange", oldTourLink);
+        oldTourLink();
+      })();
+    </script>
   </body>
 </html>
