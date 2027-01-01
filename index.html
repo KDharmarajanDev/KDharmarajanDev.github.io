@@ -591,7 +591,7 @@
             style.onerror = reject;
           });
           document.head.append(style);
-          pending = Promise.all([import("./research-3d/main.js?v=22"), styled])
+          pending = Promise.all([import("./research-3d/main.js?v=23"), styled])
             .then(([module]) => {
               host.removeAttribute("aria-busy");
               tour = module.createTour(host, track, showList);

@@ -12,16 +12,19 @@ import collada
 
 base = Path(os.environ["SCENE_SOURCES"])
 dirs = {
+    "franka_description": next(base.glob("franka_ros-*/franka_description")),
     "ur_description": base / "universal_robot-noetic-devel/ur_description",
     "robotiq_description": base / "ros2_robotiq_gripper-main/robotiq_description",
     "dvrk_description": base / "dvrk_description-main",
 }
 xacro.substitution_args._eval_find = lambda pkg: str(dirs[pkg])
 for path, name in [
+    (dirs["franka_description"] / "robots/panda/panda.urdf.xacro", "panda"),
     (dirs["ur_description"] / "urdf/ur5.xacro", "ur5"),
     (dirs["dvrk_description"] / "urdf/examples/12_psm_classic_lnd.urdf.xacro", "psm"),
 ]:
-    (base / (name + ".urdf")).write_text(xacro.process_file(str(path)).toprettyxml())
+    args = {"hand": "true"} if name == "panda" else {}
+    (base / (name + ".urdf")).write_text(xacro.process_file(str(path), mappings=args).toprettyxml())
 
 # Bind both vendor macros to the UR5 tool frame. The adapter accounts for
 # the distance between the robot's flange and the 2F-85 mounting face.
@@ -41,11 +44,7 @@ files = {
     "ur5": base / "ur5.urdf",
     "robotiq": base / "robotiq.urdf",
     "psm": base / "psm.urdf",
-    "panda": next(
-        base.glob(
-            "pybullet-*/examples/pybullet/gym/pybullet_data/franka_panda/panda.urdf"
-        )
-    ),
+    "panda": base / "panda.urdf",
 }
 
 
@@ -68,9 +67,19 @@ def load(name):
         meshes = {}
         for obj in model.scene.objects("geometry"):
             for part in obj.primitives():
-                material = part.material.id
+                material = part.material.id if part.material else ""
                 shade = 0
-                if name == "psm":
+                if name == "panda":
+                    # Keep the manufacturer's separate enamel, graphite and
+                    # aluminium panels, and the indicator on the wrist.
+                    rgb = part.material.effect.diffuse if part.material else (1, 1, 1)
+                    if material.startswith("Face374_"):
+                        shade = 3
+                    elif rgb[0] < 0.55:
+                        shade = 1
+                    elif rgb[0] < 0.95:
+                        shade = 2
+                elif name == "psm":
                     shade = material.removeprefix("DVRK_").removesuffix("-material")
                 elif name == "robotiq":
                     shade = int(part.material.effect.diffuse[0] < 0.1)
