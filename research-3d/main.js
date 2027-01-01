@@ -361,24 +361,41 @@ export function createTour(host, track, showList) {
       fallback();
     }
   }
-  function open(id) {
+  let approach;
+  function loadWorld() {
+    approach?.disconnect();
+    if (visible) initializing ||= prepare();
+  }
+  function open({id, restore = false} = {}) {
     pause();
     visible = true;
     expand(false);
     track.classList.add("tour-open");
     measure();
-    window.scrollTo({top: startY, behavior: "instant"});
-    expectedY = window.scrollY;
     zoom = false;
     stage?.reset();
-    const index = clusters.findIndex(c => c.id === id);
     lastKey = null;
-    move(index >= 0 ? stop(index, 0, count) : 0);
-    host.focus({preventScroll: true});
-    initializing ||= prepare();
+    if (restore) {
+      // Keep the browser's scroll position and keyboard focus on a return visit.
+      render(scrollPosition());
+      if ("IntersectionObserver" in window) {
+        approach = new IntersectionObserver(entries => {
+          if (entries.some(entry => entry.isIntersecting)) loadWorld();
+        }, {rootMargin: "400px 0px"});
+        approach.observe(track);
+        return;
+      }
+    } else {
+      const index = clusters.findIndex(c => c.id === id);
+      if (!span) window.scrollTo({top: startY, behavior: "instant"});
+      move(index >= 0 ? stop(index, 0, count) : 0);
+      host.focus({preventScroll: true});
+    }
+    loadWorld();
   }
   function close() {
     if (!visible) return;
+    approach?.disconnect();
     pause();
     visible = false;
     track.classList.remove("tour-open", "tour-manual");

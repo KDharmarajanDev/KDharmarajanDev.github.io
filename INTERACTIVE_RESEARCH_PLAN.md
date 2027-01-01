@@ -8,7 +8,7 @@
 
 ## Current implementation
 
-The **3D Tour** button in Publications replaces the paper list with the viewer. The homepage defers the tour stylesheet, Three.js and all four models until activation. The former tour route forwards existing links to the matching inline experiment.
+The **3D Tour** button in Publications replaces the paper list with the viewer. The first visit starts in **List**. The browser remembers the last view selected on this device. Restoring the tour preserves page position and keyboard focus, and loads Three.js and the models as Publications approaches the viewport. Direct links to papers and experiments override the saved view for that visit.
 
 The full-width overview places all four experiments around a single orbit. The transparent canvas shows the homepage background in both themes. Scroll to approach an experiment, advance its motion and continue to its neighbor. Scroll back to reverse the path. Selecting a robot jumps to its experiment. **Play tour** and **Play** continue from the current scroll position, including between experiments. Scrolling pauses playback. With reduced motion enabled, playback stays within the selected experiment. **List** restores all 15 publications in the same section.
 
