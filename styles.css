@@ -511,6 +511,20 @@ textarea {
   background: var(--surface-muted);
 }
 
+[data-tour-open][aria-pressed="false"] {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-tour-open] svg {
+    transition: transform 220ms ease;
+  }
+
+  [data-tour-open]:is(:hover, :focus-visible) svg {
+    transform: rotate(-13deg);
+  }
+}
+
 .research-view-tab:hover,
 .research-view-tab:focus-visible {
   color: var(--accent-strong);
