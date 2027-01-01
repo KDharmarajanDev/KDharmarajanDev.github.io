@@ -202,6 +202,7 @@ export function createTour(host, track, showList) {
     else stage?.draw(pose);
   }
 
+  const section = track.parentElement;
   function measure() {
     if (!visible) return;
     const top = Math.ceil(nav.getBoundingClientRect().height);
@@ -211,6 +212,10 @@ export function createTour(host, track, showList) {
     const sticky = track.firstElementChild;
     startY = track.getBoundingClientRect().top + scrollY - top;
     span = Math.max(0, track.offsetHeight - sticky.offsetHeight);
+    // Align the native #publications link with the full-height viewer.
+    const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const sectionY = section.getBoundingClientRect().top + scrollY;
+    section.style.scrollMarginTop = (sectionY - startY - inset) + "px";
   }
   function move(p) {
     render(p);
@@ -399,6 +404,7 @@ export function createTour(host, track, showList) {
     pause();
     visible = false;
     track.classList.remove("tour-open", "tour-manual");
+    section.style.removeProperty("scroll-margin-top");
   }
   window.addEventListener("scroll", readScroll, {passive: true});
   // Let normal navigation and direct scrolling interrupt autoplay immediately.
