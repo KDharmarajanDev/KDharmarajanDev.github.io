@@ -348,7 +348,7 @@ export function createTour(host, track, showList) {
   async function prepare() {
     let world;
     try {
-      const {createStage} = await import("./stage.js?v=22");
+      const {createStage} = await import("./stage.js?v=23");
       world = createStage(canvas, clusters, fallback, go, marks);
       await world.ready;
       if (failed) return world.dispose();

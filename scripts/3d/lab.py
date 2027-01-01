@@ -8,7 +8,7 @@ import bmesh, json, sys, subprocess, shutil
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from studio import import_panda_mesh, save_scene
+from studio import PANDA_BOLTS, import_panda_mesh, optimize_panda_mesh, save_scene
 
 root = Path(__file__).resolve().parents[2]
 base = Path(sys.argv[sys.argv.index("--") + 1])
@@ -231,6 +231,10 @@ def robot(kind, parent, poses, prefix=""):
     path = Path(files[kind])
     doc = ET.parse(path)
     links = {}
+    if kind == "panda":
+        finishes = [mat("Panda enamel", "EBEDEC", 0.04, 0.33),
+                    mat("Panda graphite", "252B32", 0.02, 0.41),
+                    steel, mat("Wrist indicator", "29B8FF", 0, 0.23)]
     if kind == "ur5":
         casting = mat("Cast aluminium", "86919B", 0.56, 0.32)
     if kind == "psm":
@@ -246,35 +250,16 @@ def robot(kind, parent, poses, prefix=""):
         }
     for node in doc.findall("link"):
         name = node.get("name")
+        if kind == "panda" and name.endswith("_sc"):
+            continue
         vis = node.find("visual")
         src = vis.find("geometry/mesh") if vis is not None else None
         if src is None:
             o = pivot(prefix + name, parent)
         else:
-            filename = src.get("filename").split("package://")[-1]
             b.ops.object.select_all(action="DESELECT")
             if kind == "panda":
-                import_panda_mesh(path.parent / filename)
-                o = organize(b.context.object, prefix + name, parent)
-                indexes = [
-                    int(
-                        bool(
-                            o.material_slots
-                            and o.material_slots[p.material_index].material
-                            and o.material_slots[
-                                p.material_index
-                            ].material.diffuse_color[0]
-                            < 0.55
-                        )
-                    )
-                    for p in o.data.polygons
-                ]
-                o.data.materials.clear()
-                o.data.materials.append(white)
-                o.data.materials.append(ink)
-                for poly, idx in zip(o.data.polygons, indexes):
-                    poly.material_index = idx
-                limit = 1540 if "finger" not in name else 410
+                o = organize(import_panda_mesh(base, name, finishes), prefix + name, parent)
             else:
                 verts, faces, colors = [], [], []
                 for v, f, idx in read(kind + "_" + name).values():
@@ -320,7 +305,8 @@ def robot(kind, parent, poses, prefix=""):
                 if kind == "robotiq":
                     limit = 1900 if name.endswith("base_link") else 600
             o.data.transform(origin(vis.find("origin")))
-            weld(o, limit, 0.000002 if kind == "psm" else 0.00004)
+            if kind != "panda":
+                weld(o, limit, 0.000002 if kind == "psm" else 0.00004)
             if kind == "psm":
                 mark_instrument(o, name, prefix, finishes)
         links[name] = o
@@ -350,8 +336,11 @@ def robot(kind, parent, poses, prefix=""):
                 child.keyframe_insert("location", frame=frame)
             else:
                 quat = (rest @ Matrix.Rotation(value, 4, axis)).to_quaternion()
-                if frame > 1:
-                    quat.make_compatible(child.rotation_quaternion)
+                # Pick the nearer quaternion sign without reprojecting a
+                # repeated pose. Tiny roundoff here can turn into jitter
+                # when the packer encodes a 90-degree joint rotation.
+                if frame > 1 and quat.dot(child.rotation_quaternion) < 0:
+                    quat.negate()
                 child.rotation_quaternion = quat
                 child.keyframe_insert("rotation_quaternion", frame=frame)
     return links
@@ -431,8 +420,16 @@ def drawers():
         rig.rotation_euler.z = -pi / 2
         stand = pivot(name + "_Stand", rig)
         panel("Bench", stand, drape, (0.191, -0.215, -0.051), (0.834, 0.834, 0.066), 0.012)
-        piece("Mount", steel, (0, 0, -0.009), (0.084, 0.018), 0.001, stand, "z")
-        top = panel(name + "_Maple", rig, maple, (0.191, -0.358, -0.009), (0.830, 0.544, 0.018), 0.003)
+        if name == "panda":
+            panel("Mount", stand, steel, (-0.042, 0, -0.009), (0.250, 0.204, 0.018), 0.002)
+            for x, y in PANDA_BOLTS:
+                piece("Flange bolt", steel, (x, y, 0.0115), (0.0065, 0.008), parent=stand, axis="z", n=12)
+                piece("Socket", ink, (x, y, 0.0156), (0.0033, 0.0004), parent=stand, axis="z", n=6)
+            depth = 0.526
+        else:
+            piece("Mount", steel, (0, 0, -0.009), (0.084, 0.018), 0.001, stand, "z")
+            depth = 0.544
+        top = panel(name + "_Maple", rig, maple, (0.191, -0.630 + depth / 2, -0.009), (0.830, depth, 0.018), 0.003)
         for loop, uv in zip(top.data.loops, top.data.uv_layers.active.data):
             x, y, z = top.data.vertices[loop.vertex_index].co
             uv.uv = (0.5 + (x + z) / 0.854, 0.5 + (1 - 2 * i) * (y + z) / 0.568)
@@ -1203,6 +1200,8 @@ def finish(folder, eye, aim, width):
     if folder == "cross-embodiment":
         # Keep the panels editable in Blender. Batch only the rigid parts
         # of each assembly for the web, leaving the animated pivots intact.
+        for part in [*(f"link{i}" for i in range(8)), "hand", "leftfinger", "rightfinger"]:
+            optimize_panda_mesh(s.objects["SM_panda_" + part], dual=True)
         worktops = []
         for name in ("panda", "ur5"):
             for key in (name + "_Stand", name + "_Case", "SM_" + name + "_Drawer"):
@@ -1256,6 +1255,7 @@ def finish(folder, eye, aim, width):
                 "16",
                 "-ar",
                 "16",
+                *(["-vn", "12"] if folder == "cross-embodiment" else []),
                 *(["-at", "24"] if folder == "surgical" else []),
                 "-af",
                 "0",

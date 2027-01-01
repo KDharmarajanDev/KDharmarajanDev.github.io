@@ -15,7 +15,7 @@ from mathutils import Vector, noise
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from studio import import_panda_mesh, save_scene
+from studio import PANDA_BOLTS, import_panda_mesh, optimize_panda_mesh, save_scene
 
 out = Path(__file__).resolve().parents[2] / "research-3d/assets/clusters/open-world"
 out.mkdir(parents=True, exist_ok=True)
@@ -310,11 +310,11 @@ piece(ink, (0.657, cy, 0.211), (0.26, 0.423, 0.102), 0.006)
 for y in (cy - 0.126, cy + 0.126):
     piece(rail, (0.525, y, 0.211), (0.04, 0.005), axis="x")
     piece(ink, (0.522, y, 0.211), (0.031, 0.004), axis="x")
-piece(rail, (0.55, cy, 0.623), (0.193, 0.204, 0.014), 0.005)
-piece(ink, (0.55, cy, 0.768), (0.062, 0.021), axis="z")
-for x in (0.474, 0.626):
-    for y in (cy - 0.079, cy + 0.079):
-        piece(steel, (x, y, 0.631), (0.0055, 0.003), axis="z")
+piece(rail, (0.592, cy, 0.623), (0.250, 0.204, 0.014), 0.005)
+for x, y in PANDA_BOLTS:
+    # The foot faces -X on this cart.
+    piece(steel, (0.55 - x, cy - y, 0.6415), (0.0065, 0.008), axis="z")
+    piece(ink, (0.55 - x, cy - y, 0.6456), (0.0033, 0.0004), axis="z", sides=6)
 group("Wheeled platform")
 
 
@@ -417,6 +417,8 @@ def fin_ray(name):
 links = {}
 for link in robot.findall("link"):
     name = link.get("name")
+    if name.endswith("_sc"):
+        continue
     visual = link.find("visual")
     if visual is None:
         obj = b.data.objects.new(name, None)
@@ -424,35 +426,8 @@ for link in robot.findall("link"):
     elif name in ("panda_leftfinger", "panda_rightfinger"):
         obj = fin_ray(name)
     else:
-        mesh = package / visual.find("geometry/mesh").get("filename").removeprefix(
-            "package://"
-        )
-        import_panda_mesh(mesh)
-        obj = b.context.object
+        obj = import_panda_mesh(package, name, [white, ink, satin, led])
         obj.data.transform(origin(visual.find("origin")))
-        # Preserve the inset wrist trim and blue state light from the
-        # execution frames. The corresponding CAD shells default to white.
-        finishes = []
-        trim = ("Part__Feature005_001_005_001", "Part__Feature002_005")
-        for slot in obj.material_slots:
-            src = slot.material
-            if name == "panda_hand" and src.name.startswith(trim):
-                finishes.append(satin)
-            elif name == "panda_link6" and src.name.startswith("Face374_"):
-                finishes.append(led)
-            else:
-                finishes.append(ink if src.diffuse_color[0] < 0.55 else white)
-        colors = [white, ink, satin, led]
-        indices = [
-            colors.index(finishes[p.material_index]) if finishes else 0
-            for p in obj.data.polygons
-        ]
-        obj.data.materials.clear()
-        for mat in colors:
-            obj.data.materials.append(mat)
-        for poly, idx in zip(obj.data.polygons, indices):
-            poly.material_index = idx
-        b.ops.object.shade_smooth_by_angle(angle=0.65)
         if name == "panda_hand":
             parts.append(obj)
             for side in (-1, 1):
@@ -466,7 +441,9 @@ for link in robot.findall("link"):
 
 links["panda_link0"].location = path["base"]
 links["panda_link0"].rotation_euler.z = pi
-for index, joint in enumerate(robot.findall("joint")):
+for joint in robot.findall("joint"):
+    if joint.find("child").get("link") not in links:
+        continue
     child = links[joint.find("child").get("link")]
     child.parent = links[joint.find("parent").get("link")]
     rest = origin(joint.find("origin"))
@@ -474,13 +451,14 @@ for index, joint in enumerate(robot.findall("joint")):
     child.matrix_basis = rest
     if joint.get("type") == "prismatic":
         child.location += Vector(numbers(joint.find("axis"), "xyz")) * 0.011
-    if child == links["panda_grasptarget"]:
+    if child == links["panda_hand_tcp"]:
         child.location.z = path["pinch"]
     if joint.get("type") == "revolute":
+        column = int(joint.get("name").removeprefix("panda_joint"))
         axis = Vector(numbers(joint.find("axis"), "xyz"))
         for f, row in enumerate(path["frames"], 1):
             child.rotation_quaternion = (
-                rest @ Matrix.Rotation(row[index + 1], 4, axis)
+                rest @ Matrix.Rotation(row[column], 4, axis)
             ).to_quaternion()
             child.keyframe_insert("rotation_quaternion", frame=f)
 for f, row in enumerate(path["frames"], 1):
@@ -517,18 +495,17 @@ def shade_cavities(mesh):
 
 def web_mesh(obj):
     mesh = obj.data.copy()
-    if obj.name.startswith("panda_") and len(mesh.polygons) > 3100:
-        # Keep the native CAD mesh in the .blend and simplify only the web copy.
+    arm = obj.name.startswith("panda_") and not obj.name.endswith("finger")
+    if arm:
         obj.data = mesh
-        b.context.view_layer.objects.active = obj
-        mod = obj.modifiers.new("Web mesh", "DECIMATE")
-        mod.ratio = 3100 / len(mesh.polygons)
-        b.ops.object.modifier_apply(modifier=mod.name)
+        optimize_panda_mesh(obj)
         mesh = obj.data
     if obj not in (counter, drawer):
         for uv in list(mesh.uv_layers):
             mesh.uv_layers.remove(uv)
-    tree = shade_cavities(mesh)
+    # The viewer supplies dynamic contact shadows. Per-vertex cavity
+    # samples on the arm smear from narrow seams over the enamel panels.
+    tree = None if arm else shade_cavities(mesh)
     if not obj.name.startswith("panda_"):
         return mesh
     # A single draw per moving link. Preserve the native finishes separately
@@ -548,9 +525,10 @@ def web_mesh(obj):
             if distance is not None:
                 cavity = 0.085 + 0.22 * distance / 0.034
         for i in face.loop_indices:
-            ao = cavity * occlusion.data[mesh.loops[i].vertex_index].color[0]
+            ao = 1 if arm else cavity * occlusion.data[mesh.loops[i].vertex_index].color[0]
             finish.data[i].color = (color[0] * ao, color[1] * ao, color[2] * ao, 1)
-    mesh.color_attributes.remove(occlusion)
+    if occlusion:
+        mesh.color_attributes.remove(occlusion)
     mesh.color_attributes.active_color = finish
     mesh.materials.clear()
     mesh.materials.append(soft if obj.name.endswith("finger") else shell)
@@ -558,7 +536,7 @@ def web_mesh(obj):
 
 
 s.frame_set(1)
-shell = material("MAT_Panda_Vertex", (1, 1, 1), 0.065, 0.315)
+shell = material("MAT_Panda_Vertex", (1, 1, 1), 0.05, 0.39)
 soft = material("MAT_FinRay_Vertex", (1, 1, 1), rough=0.72)
 originals = {obj: obj.data for obj in s.objects if obj.type == "MESH"}
 for obj in originals:
@@ -585,7 +563,7 @@ for obj, original in originals.items():
 pack = shutil.which("gltfpack") or str(motion.parent / "node_modules/.bin/gltfpack")
 subprocess.run([
     pack, "-i", str(raw), "-o", str(out / "scene.glb"), "-kn", "-cc", "-ce", "ext",
-    "-vpf", "-vp", "16", "-ar", "16", "-af", "0",
+    "-vpf", "-vp", "16", "-vn", "12", "-ar", "16", "-af", "0",
 ], check=True)
 
 

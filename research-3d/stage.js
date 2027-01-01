@@ -11,7 +11,7 @@ import { createAnnotations, targetView } from "./annotations.js?v=17";
 const setups = {
   "open-world": {
     scale: 0.94, lift: 0,
-    target: "panda_grasptarget", offset: [0, 0.04, -0.01], width: 0.19, height: 0.18,
+    target: "panda_hand_tcp", offset: [0, 0.04, -0.01], width: 0.19, height: 0.18,
     closeElevation: 0.34, closeYaw: -0.39,
     action: {center: [-0.045, 0.695, 0.14], width: 1.03, height: 0.78, until: 0.9},
     shadows: [[-0.48, -0.002, 0, 0.55, 1.78, 0.78], [0.62, -0.002, 0.143, 0.45, 0.52, 0.42],
@@ -170,7 +170,7 @@ export function createStage(canvas, clusters, onLost, onPick, marks) {
   // null follows the directed camera. Explicit close and full views stay put.
   let pose, closed = false, yaw = 0, pitch = 0, zoom = null;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const revision = {"interactive-learning": 16, surgical: 22};
+  const revision = {"interactive-learning": 16, "open-world": 23, "cross-embodiment": 23, surgical: 22};
   const ready = Promise.all(stations.map(async item => {
     const {cluster, setup, station, scale} = item;
     const url = new URL("./assets/clusters/" + cluster.id + "/" + cluster.demo.model, import.meta.url);

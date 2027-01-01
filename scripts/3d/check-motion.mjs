@@ -24,11 +24,42 @@ function model(id) {
   return loader.parseAsync(new Uint8Array(bytes).buffer, "");
 }
 
+function checkPanda(scene, prefix) {
+  // The low-resolution collision wrist lacks the side switches and trim.
+  // gltfpack may batch the stationary foot with the bench, so test moving links.
+  const link = i => scene.getObjectByName(prefix + "panda_link" + i).geometry;
+  const wrist = link(7);
+  assert.ok(wrist.index.count / 3 > 1000, "Missing Panda wrist visual");
+  const colors = wrist.attributes.color;
+  assert.ok(Array.from({length: colors.count}, (_, i) => colors.getX(i)).some(r => r < .1),
+    "Missing graphite wrist controls");
+
+  // Check the packed normals at every corner. A normal pulled across a
+  // sharp joint rim creates a dark streak on the otherwise rounded shell.
+  for (let i = 1; i <= 6; i++) {
+    const {attributes: {position, normal}, index} = link(i);
+    const a = new Vector3(), b = new Vector3(), c = new Vector3(), n = new Vector3();
+    let skewed = 0;
+    for (let j = 0; j < index.count; j += 3) {
+      a.fromBufferAttribute(position, index.getX(j));
+      b.fromBufferAttribute(position, index.getX(j + 1)).sub(a);
+      c.fromBufferAttribute(position, index.getX(j + 2)).sub(a);
+      const face = b.cross(c).normalize();
+      for (let k = j; k < j + 3; k++) {
+        n.fromBufferAttribute(normal, index.getX(k)).normalize();
+        if (face.dot(n) < .85) skewed++;
+      }
+    }
+    assert.ok(skewed / index.count < .02, "Distorted Panda normals on link " + i);
+  }
+}
+
 const { scene, animations } = await model("open-world");
+checkPanda(scene, "");
 const scrubber = createAnimationScrubber(scene, animations);
 assert.equal(scrubber.clipName, "task_rollout");
 assert.equal(scrubber.duration, 4);
-const hand = scene.getObjectByName("panda_grasptarget");
+const hand = scene.getObjectByName("panda_hand_tcp");
 const drawer = scene.getObjectByName("Drawer");
 const cart = new Box3().setFromObject(scene.getObjectByName("Wheeled_platform"), true);
 assert.ok(cart.max.y < .78, "Cart extends above the Franka mounting collar");
@@ -59,6 +90,7 @@ assert.ok(positions[1] - positions[0] < 0.00001 && positions[96] - positions[95]
 // In RoVi-Aug the drawer pivots are at the handles. Use the URDF offsets
 // to check that the actual grippers follow the pull and the idle arm waits.
 const transfer = await model("cross-embodiment");
+checkPanda(transfer.scene, "SM_");
 const {targetView} = await import(new URL("annotations.js", root));
 const {camera} = RESEARCH_TOUR_DATA.clusters.find(c => c.id === "cross-embodiment").demo;
 assert.ok(Math.abs(targetView.yaw - camera.yaw) < Math.PI / 12, "UR5 camera should face the bench from the viewer's side");

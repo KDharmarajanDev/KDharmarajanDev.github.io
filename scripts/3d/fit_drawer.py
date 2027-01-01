@@ -12,7 +12,9 @@ from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[2]
 robot = ET.parse(Path(sys.argv[1]) / "panda.urdf")
-joints = robot.findall("joint")[:9]
+# The official description interleaves self-collision frames with the arm.
+joints = [robot.find(f"joint[@name='panda_joint{i}']") for i in range(1, 9)]
+joints.append(robot.find("joint[@name='panda_hand_joint']"))
 
 
 def track():

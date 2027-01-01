@@ -36,10 +36,12 @@ Run from the worktree root. Use a writable preparation directory outside the ser
 
 | Directory | Source and entry point | Notices |
 | --- | --- | --- |
-| `pybullet-3.2.7` | [PyBullet 3.2.7 source archive](https://pypi.org/project/pybullet/3.2.7/#files), `examples/pybullet/gym/pybullet_data/franka_panda/panda.urdf` | [Panda, Apache 2.0](../../research-3d/assets/clusters/open-world/PANDA-LICENSE.txt), used in both arm scenes |
+| `franka_ros-ddd2fffd9de44b02ad15b4bbb2bfa2cec4d60d98` | [Franka Robotics franka_description 0.10.1](https://github.com/frankarobotics/franka_ros/tree/ddd2fffd9de44b02ad15b4bbb2bfa2cec4d60d98/franka_description), `robots/panda/panda.urdf.xacro` with `hand:=true` | [Panda, Apache 2.0](../../research-3d/assets/clusters/open-world/PANDA-LICENSE.txt), used in both drawer scenes |
 | `universal_robot-noetic-devel` | [ros-industrial/universal_robot, 39ad110](https://github.com/ros-industrial/universal_robot/tree/39ad110d8f2e8f66856a201cca88aa7a7025e3eb/ur_description), `ur_description/urdf/ur5.xacro` | [UR5, BSD](../../research-3d/assets/clusters/cross-embodiment/UR5-LICENSE.txt) |
 | `ros2_robotiq_gripper-main` | [PickNikRobotics/ros2_robotiq_gripper, 5cede13](https://github.com/PickNikRobotics/ros2_robotiq_gripper/tree/5cede13bf15d66c016931e9b1da559599c982f9e/robotiq_description), `robotiq_description/urdf/robotiq_2f_85_macro.urdf.xacro` and `ur_to_robotiq_adapter.urdf.xacro` | [Robotiq, BSD](../../research-3d/assets/clusters/cross-embodiment/ROBOTIQ-LICENSE.txt) |
 | `dvrk_description-main` | [zixingjiang/dvrk_description, d671a4b](https://github.com/zixingjiang/dvrk_description/tree/d671a4b8c5ef1ea97816f91d8ef41f9ea378a153), `urdf/examples/12_psm_classic_lnd.urdf.xacro` | [dVRK, MIT](../../research-3d/assets/clusters/surgical/DVRK-LICENSE.txt) and [upstream CAD notices](https://github.com/zixingjiang/dvrk_description/blob/d671a4b8c5ef1ea97816f91d8ef41f9ea378a153/THIRD_PARTY_NOTICES.md) |
+
+Both Pandas use the same expanded Franka URDF and COLLADA visuals for links 0–7 and the hand. The build welds coincident vertices and recalculates smooth normals with sharp panel edges. The editable scenes keep the full visual meshes. The web copies simplify each link separately and bake the finishes into vertex colors. Dream2Flow replaces the stock fingers with the reconstructed green Fin Ray gripper and adjusts the tool center to its contact pads.
 
 Save the RoVi-Aug [Franka source](https://rovi-aug.github.io/static/videos/pysical-experiment/same-camera-view/source-demonstration/drawer_franka_0.mp4) and [UR5 result](https://rovi-aug.github.io/static/videos/pysical-experiment/same-camera-view/target-result/drawer_ur5_success.mp4) in `SCENE_SOURCES` under their original filenames. The paired clip uses Franka frames 4–84 at 20 fps and UR5 frames 0–93 at 25 fps. Each half lasts four seconds, holding the inactive arm still.
 
@@ -56,17 +58,16 @@ set -eu
 export SCENE_SOURCES="/absolute/path/to/prepared-sources"
 export I3L_STATIC="/absolute/path/to/i-3l.github.io/static"
 BLENDER="/Applications/Blender.app/Contents/MacOS/Blender"
-PANDA="$SCENE_SOURCES/pybullet-3.2.7/examples/pybullet/gym/pybullet_data/franka_panda"
 
 sh scripts/3d/clips.sh
-python3 scripts/3d/fit_drawer.py "$PANDA" > "$SCENE_SOURCES/path.json"
 python3 scripts/3d/prepare.py
+python3 scripts/3d/fit_drawer.py "$SCENE_SOURCES" > "$SCENE_SOURCES/path.json"
 node scripts/3d/decode-r1.mjs "$I3L_STATIC/models/r1pro.glb" "$SCENE_SOURCES"
 python3 scripts/3d/export_r1.py "$SCENE_SOURCES"
 cp "$I3L_STATIC/videos/takeovers/bread.joints.bin" "$SCENE_SOURCES/bread.joints.bin"
 
 "$BLENDER" -b -noaudio --factory-startup --python-exit-code 1 \
-  -P scripts/3d/drawer.py -- "$PANDA" "$SCENE_SOURCES/path.json"
+  -P scripts/3d/drawer.py -- "$SCENE_SOURCES" "$SCENE_SOURCES/path.json"
 "$BLENDER" -b -noaudio --factory-startup --python-exit-code 1 \
   -P scripts/3d/lab.py -- "$SCENE_SOURCES" all
 
