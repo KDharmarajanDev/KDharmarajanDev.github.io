@@ -559,7 +559,15 @@
         const host = document.getElementById("research-tour");
         const track = document.getElementById("research-scroll");
         const error = document.querySelector("[data-tour-error]");
-        let tour, pending, chapter;
+        const viewKey = "site-publications-view";
+        let tour, pending, request;
+        function remember(view) {
+          try {
+            localStorage.setItem(viewKey, view);
+          } catch {
+            // The switch still works when browser storage is disabled.
+          }
+        }
         function selectTour(active) {
           papers.hidden = active;
           host.hidden = !active;
@@ -568,21 +576,25 @@
           button.setAttribute("aria-pressed", String(active));
           button.setAttribute("aria-expanded", String(active));
         }
-        function showList() {
+        function closeTour() {
           tour?.close();
           selectTour(false);
+        }
+        function showList() {
+          remember("list");
+          closeTour();
           if (location.hash.startsWith("#tour-")) history.replaceState(null, "", "#publications");
           track.scrollIntoView({behavior: "instant"});
           list.focus({preventScroll: true});
         }
-        function reveal(id) {
-          chapter = id;
+        function reveal(options = {}) {
+          request = options;
           selectTour(true);
-          if (tour) return tour.open(id);
+          if (tour) return tour.open(request);
+          if (!request.restore) track.scrollIntoView({behavior: "instant"});
           if (pending) return;
           host.setAttribute("aria-busy", "true");
           host.textContent = "Loading robot demonstrations…";
-          track.scrollIntoView({behavior: "instant"});
           const style = document.createElement("link");
           style.rel = "stylesheet";
           style.href = "./research-3d/interactive.css?v=15";
@@ -591,20 +603,20 @@
             style.onerror = reject;
           });
           document.head.append(style);
-          pending = Promise.all([import("./research-3d/main.js?v=23"), styled])
+          pending = Promise.all([import("./research-3d/main.js?v=24"), styled])
             .then(([module]) => {
               host.removeAttribute("aria-busy");
               tour = module.createTour(host, track, showList);
-              if (!host.hidden) tour.open(chapter);
+              if (!host.hidden) tour.open(request);
             }).catch(() => {
               pending = null;
               style.remove();
               host.removeAttribute("aria-busy");
               if (!host.hidden) {
-                showList();
+                closeTour();
                 if (location.protocol === "file:") {
                   const preview = document.createElement("a");
-                  preview.href = "http://127.0.0.1:8776/#tour-" + encodeURIComponent(chapter || "");
+                  preview.href = "http://127.0.0.1:8776/#tour-" + encodeURIComponent(request.id || "");
                   preview.textContent = "Open the local 3D preview";
                   error.replaceChildren("This browser needs a web server to load the 3D tour. ", preview);
                 }
@@ -613,13 +625,36 @@
             });
         }
         list.parentElement.hidden = false;
-        button.addEventListener("click", () => reveal());
-        list.addEventListener("click", showList);
-        function oldTourLink() {
-          if (location.hash.startsWith("#tour-")) reveal(location.hash.slice(6));
+        function linkedPaper() {
+          const target = document.getElementById(location.hash.slice(1));
+          return papers.contains(target) ? target : null;
         }
-        window.addEventListener("hashchange", oldTourLink);
-        oldTourLink();
+        button.addEventListener("click", () => {
+          remember("tour");
+          if (linkedPaper()) history.replaceState(null, "", "#publications");
+          reveal();
+        });
+        list.addEventListener("click", showList);
+        // Shared links take precedence without changing the visitor's default.
+        function followLink() {
+          if (location.hash.startsWith("#tour-")) {
+            reveal({id: location.hash.slice(6)});
+            return true;
+          }
+          const paper = linkedPaper();
+          if (!paper) return false;
+          if (papers.hidden) {
+            closeTour();
+            paper.scrollIntoView({behavior: "instant"});
+          }
+          return true;
+        }
+        window.addEventListener("hashchange", followLink);
+        if (!followLink()) {
+          let saved;
+          try { saved = localStorage.getItem(viewKey); } catch {}
+          if (saved === "tour") reveal({restore: true});
+        }
       })();
     </script>
   </body>
