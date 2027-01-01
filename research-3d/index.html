@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Publications | Karthik Dharmarajan</title>
+    <script>
+      // Preserve links shared before the tour moved into Publications.
+      const chapter = location.hash.slice(1).replace(/[^a-z-]/g, "");
+      const home = location.protocol === "file:" ? "../index.html" : "../";
+      location.replace(home + "#tour-" + chapter);
+    </script>
+  </head>
+  <body><a href="../index.html#publications">View publications</a></body>
+</html>

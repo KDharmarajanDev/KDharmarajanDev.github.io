@@ -16,9 +16,17 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://kdharmarajan.com/" />
     <link rel="canonical" href="https://kdharmarajan.com/" />
-    <link rel="icon" href="/favicon.ico" />
-    <script src="/theme.js?v=20260610-9"></script>
-    <link rel="stylesheet" href="/styles.css?v=20260610-40" />
+    <link rel="icon" href="./favicon.ico" />
+    <script src="./theme.js?v=20260610-9"></script>
+    <link rel="stylesheet" href="./styles.css?v=20260610-44" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./research-3d/vendor/three/three.module.min.js",
+          "three/addons/": "./research-3d/vendor/three/addons/"
+        }
+      }
+    </script>
     <title>Karthik Dharmarajan</title>
   </head>
   <body>
@@ -37,8 +45,16 @@
     </nav>
 
     <header class="hero shell" id="about">
+      <h1>Karthik Dharmarajan</h1>
+      <figure class="hero-photo">
+        <img
+          src="./assets/CloseImage.jpg"
+          alt="Close-up portrait of Karthik Dharmarajan"
+          width="1847"
+          height="1880"
+        />
+      </figure>
       <div class="hero-copy">
-        <h1>Karthik Dharmarajan</h1>
         <p>
           I&apos;m a Computer Science PhD student at
           <a class="intro-link" href="https://eecs.berkeley.edu/" target="_blank" rel="noreferrer">UC Berkeley</a>, advised by Professor
@@ -80,7 +96,7 @@
             <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2h3.7l-8.1 9.2L24 22h-7.4l-5.8-7.6L4.2 22H.5l8.6-9.8L0 2h7.6l5.2 6.9zm-1.3 18.1h2L6.5 3.8H4.4z"/></svg>
             Twitter
           </a>
-          <a class="button-link" href="/assets/Dharmarajan_Karthik_CV.pdf" target="_blank" rel="noreferrer">
+          <a class="button-link" href="./assets/Dharmarajan_Karthik_CV.pdf" target="_blank" rel="noreferrer">
             <svg class="button-icon button-icon--stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
             CV
           </a>
@@ -96,15 +112,6 @@
           lookups, editing, translation and replies.
         </div>
       </div>
-
-      <figure class="hero-photo">
-        <img
-          src="/assets/CloseImage.jpg"
-          alt="Close-up portrait of Karthik Dharmarajan"
-          width="320"
-          height="320"
-        />
-      </figure>
     </header>
 
     <main id="main" class="shell">
@@ -169,22 +176,35 @@
         <article class="blog-feature">
           <div>
             <p class="post-meta"><time datetime="2026-06-08">June 8, 2026</time> · 2 min read</p>
-            <h3><a href="/blog/posts/hello-world.html">Why I added a plain HTML blog</a></h3>
+            <h3><a href="./blog/posts/hello-world.html">Why I added a plain HTML blog</a></h3>
             <p>
               A small test of a dependency-free writing workflow, offline-friendly pages, and
               GitHub Discussions-powered comments.
             </p>
           </div>
-          <a class="button-link" href="/blog/">Read the blog</a>
+          <a class="button-link" href="./blog/">Read the blog</a>
         </article>
       </section>
 
       <section class="section" id="publications" aria-labelledby="publications-heading">
-        <div class="section-heading">
-          <h2 id="publications-heading">Publications</h2>
+        <div id="research-scroll">
+          <div class="research-sticky">
+            <div class="section-heading section-heading--split">
+              <h2 id="publications-heading">Publications</h2>
+              <div class="research-view-switch" role="group" aria-label="Publications view" hidden>
+                <button class="research-view-tab" type="button" data-tour-close aria-controls="publication-list" aria-pressed="true">List</button>
+                <button class="research-view-tab" type="button" data-tour-open aria-controls="research-tour" aria-expanded="false" aria-pressed="false">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 7.5v10L12 23 2 17.5v-10zM2 7.5 12 13l10-5.5M12 13v10"/></svg>
+                  3D Tour
+                </button>
+              </div>
+            </div>
+            <div id="research-tour" role="region" aria-label="Research demonstrations" tabindex="-1" hidden></div>
+            <p data-tour-error role="status" hidden>The tour couldn’t load. You can retry or browse the papers below.</p>
+          </div>
         </div>
 
-        <div class="publication-list">
+        <div class="publication-list" id="publication-list">
           <article class="publication">
             <div class="publication-media">
               <video
@@ -196,7 +216,7 @@
                 preload="metadata"
                 aria-label="I3L project video thumbnail"
               >
-                <source src="/assets/i3l.mp4" type="video/mp4" />
+                <source src="./assets/i3l.mp4" type="video/mp4" />
               </video>
             </div>
             <div class="publication-copy">
@@ -229,7 +249,7 @@
                 preload="metadata"
                 aria-label="CHORD project video thumbnail"
               >
-                <source src="/assets/chord.mp4" type="video/mp4" />
+                <source src="./assets/chord.mp4" type="video/mp4" />
               </video>
             </div>
             <div class="publication-copy">
@@ -259,7 +279,7 @@
                 preload="metadata"
                 aria-label="Dream2Flow project video thumbnail"
               >
-                <source src="/assets/dream2flow.mp4" type="video/mp4" />
+                <source src="./assets/dream2flow.mp4" type="video/mp4" />
               </video>
             </div>
             <div class="publication-copy">
@@ -292,7 +312,7 @@
                 preload="metadata"
                 aria-label="RoVi-Aug project video thumbnail"
               >
-                <source src="/assets/rovi.mp4" type="video/mp4" />
+                <source src="./assets/rovi.mp4" type="video/mp4" />
               </video>
             </div>
             <div class="publication-copy">
@@ -317,7 +337,7 @@
 
           <article class="publication">
             <div class="publication-media">
-              <img src="/assets/BOMP.gif" alt="BOMP animated thumbnail" loading="lazy" />
+              <img src="./assets/BOMP.gif" alt="BOMP animated thumbnail" loading="lazy" />
             </div>
             <div class="publication-copy">
               <h3>BOMP: Bin-Optimized Motion Planning</h3>
@@ -334,7 +354,7 @@
 
           <article class="publication">
             <div class="publication-media">
-              <img src="/assets/Mirage.gif" alt="Mirage animated thumbnail" loading="lazy" />
+              <img src="./assets/Mirage.gif" alt="Mirage animated thumbnail" loading="lazy" />
             </div>
             <div class="publication-copy">
               <h3>Mirage: Cross-Embodiment Zero-Shot Policy Transfer with Cross-Painting</h3>
@@ -354,7 +374,7 @@
 
           <article class="publication">
             <div class="publication-media">
-              <img src="/assets/STITCH.gif" alt="STITCH animated thumbnail" loading="lazy" />
+              <img src="./assets/STITCH.gif" alt="STITCH animated thumbnail" loading="lazy" />
             </div>
             <div class="publication-copy">
               <h3>STITCH: Augmented Dexterity for Suture Throws Including Thread Coordination and Handoffs</h3>
@@ -376,7 +396,7 @@
 
           <article class="publication">
             <div class="publication-media">
-              <img src="/assets/ORBIT.gif" alt="ORBIT-Surgical animated thumbnail" loading="lazy" />
+              <img src="./assets/ORBIT.gif" alt="ORBIT-Surgical animated thumbnail" loading="lazy" />
             </div>
             <div class="publication-copy">
               <h3>ORBIT-Surgical: An Open-Simulation Framework for Learning Surgical Augmented Dexterity</h3>
@@ -399,7 +419,7 @@
 
           <article class="publication">
             <div class="publication-media">
-              <img src="/assets/RAVSI.png" alt="RAVSI thumbnail" loading="lazy" />
+              <img src="./assets/RAVSI.png" alt="RAVSI thumbnail" loading="lazy" />
             </div>
             <div class="publication-copy">
               <h3>Robot-Assisted Vascular Shunt Insertion with the dVRK Surgical Robot</h3>
@@ -416,7 +436,7 @@
 
           <article class="publication">
             <div class="publication-media">
-              <img src="/assets/FogROS2SGC.png" alt="FogROS2-SGC thumbnail" loading="lazy" />
+              <img src="./assets/FogROS2SGC.png" alt="FogROS2-SGC thumbnail" loading="lazy" />
             </div>
             <div class="publication-copy">
               <h3>FogROS2-SGC: A ROS2 Cloud Robotics Platform for Secure Global Connectivity</h3>
@@ -435,7 +455,7 @@
 
           <article class="publication">
             <div class="publication-media">
-              <img src="/assets/FogROS2.png" alt="FogROS2 thumbnail" loading="lazy" />
+              <img src="./assets/FogROS2.png" alt="FogROS2 thumbnail" loading="lazy" />
             </div>
             <div class="publication-copy">
               <h3>FogROS2: An Adaptive Platform for Cloud and Fog Robotics Using ROS 2</h3>
@@ -456,7 +476,7 @@
 
           <article class="publication">
             <div class="publication-media">
-              <img src="/assets/AutomatedShunt.png" alt="Automating Vascular Shunt Insertion thumbnail" loading="lazy" />
+              <img src="./assets/AutomatedShunt.png" alt="Automating Vascular Shunt Insertion thumbnail" loading="lazy" />
             </div>
             <div class="publication-copy">
               <h3>Automating Vascular Shunt Insertion with the dVRK Surgical Robot</h3>
@@ -474,7 +494,7 @@
 
           <article class="publication">
             <div class="publication-media">
-              <img src="/assets/TrimodalFramework.png" alt="Trimodal Framework thumbnail" loading="lazy" />
+              <img src="./assets/TrimodalFramework.png" alt="Trimodal Framework thumbnail" loading="lazy" />
             </div>
             <div class="publication-copy">
               <h3>A Trimodal Framework for Robot-Assisted Vascular Shunt Insertion When a Supervising Surgeon is Local, Remote, or Unavailable</h3>
@@ -490,7 +510,7 @@
 
           <article class="publication">
             <div class="publication-media">
-              <img src="/assets/FleetDAgger.gif" alt="Fleet-DAgger animated thumbnail" loading="lazy" />
+              <img src="./assets/FleetDAgger.gif" alt="Fleet-DAgger animated thumbnail" loading="lazy" />
             </div>
             <div class="publication-copy">
               <h3>Fleet-DAgger: Interactive Robot Fleet Learning with Scalable Human Supervision</h3>
@@ -510,7 +530,7 @@
 
           <article class="publication">
             <div class="publication-media">
-              <img src="/assets/DTFramework.png" alt="Digital Twin Framework thumbnail" loading="lazy" />
+              <img src="./assets/DTFramework.png" alt="Digital Twin Framework thumbnail" loading="lazy" />
             </div>
             <div class="publication-copy">
               <h3>A Digital Twin Framework for Telesurgery in the Presence of Varying Network Quality of Service</h3>
@@ -527,9 +547,80 @@
         </div>
       </section>
     </main>
-    <script src="/author-links.js" defer></script>
-    <script src="/github-stars-data.js?v=20260611-1" defer></script>
-    <script src="/github-stars.js?v=20260611-1" defer></script>
-    <script src="/timeline.js?v=20260610-1" defer></script>
+    <script src="./author-links.js" defer></script>
+    <script src="./github-stars-data.js?v=20260611-1" defer></script>
+    <script src="./github-stars.js?v=20260611-1" defer></script>
+    <script src="./timeline.js?v=20260610-1" defer></script>
+    <script>
+      (() => {
+        const button = document.querySelector("[data-tour-open]");
+        const list = document.querySelector("[data-tour-close]");
+        const papers = document.getElementById("publication-list");
+        const host = document.getElementById("research-tour");
+        const track = document.getElementById("research-scroll");
+        const error = document.querySelector("[data-tour-error]");
+        let tour, pending, chapter;
+        function selectTour(active) {
+          papers.hidden = active;
+          host.hidden = !active;
+          error.hidden = true;
+          list.setAttribute("aria-pressed", String(!active));
+          button.setAttribute("aria-pressed", String(active));
+          button.setAttribute("aria-expanded", String(active));
+        }
+        function showList() {
+          tour?.close();
+          selectTour(false);
+          if (location.hash.startsWith("#tour-")) history.replaceState(null, "", "#publications");
+          track.scrollIntoView({behavior: "instant"});
+          list.focus({preventScroll: true});
+        }
+        function reveal(id) {
+          chapter = id;
+          selectTour(true);
+          if (tour) return tour.open(id);
+          if (pending) return;
+          host.setAttribute("aria-busy", "true");
+          host.textContent = "Loading robot demonstrations…";
+          track.scrollIntoView({behavior: "instant"});
+          const style = document.createElement("link");
+          style.rel = "stylesheet";
+          style.href = "./research-3d/interactive.css?v=15";
+          const styled = new Promise((resolve, reject) => {
+            style.onload = resolve;
+            style.onerror = reject;
+          });
+          document.head.append(style);
+          pending = Promise.all([import("./research-3d/main.js?v=22"), styled])
+            .then(([module]) => {
+              host.removeAttribute("aria-busy");
+              tour = module.createTour(host, track, showList);
+              if (!host.hidden) tour.open(chapter);
+            }).catch(() => {
+              pending = null;
+              style.remove();
+              host.removeAttribute("aria-busy");
+              if (!host.hidden) {
+                showList();
+                if (location.protocol === "file:") {
+                  const preview = document.createElement("a");
+                  preview.href = "http://127.0.0.1:8776/#tour-" + encodeURIComponent(chapter || "");
+                  preview.textContent = "Open the local 3D preview";
+                  error.replaceChildren("This browser needs a web server to load the 3D tour. ", preview);
+                }
+                error.hidden = false;
+              }
+            });
+        }
+        list.parentElement.hidden = false;
+        button.addEventListener("click", () => reveal());
+        list.addEventListener("click", showList);
+        function oldTourLink() {
+          if (location.hash.startsWith("#tour-")) reveal(location.hash.slice(6));
+        }
+        window.addEventListener("hashchange", oldTourLink);
+        oldTourLink();
+      })();
+    </script>
   </body>
 </html>

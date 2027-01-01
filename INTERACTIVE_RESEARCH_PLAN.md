@@ -1,12 +1,29 @@
 # Interactive 3D Research Showcase — Architecture & Implementation Plan
 
 > **Branch:** `exp/interactive-research-3d`  
-> **Status:** Plan Locked — Ready for Implementation (M0)  
+> **Status** — The inline tour is ready for local review. The original routing and camera proposals below are retained for historical context.
 > **Inspiration:** [The Movement Lab @ Stanford (`tml.stanford.edu`)](https://tml.stanford.edu/) — adapted to Karthik Dharmarajan's static personal website, realistic robot rollout assets, and fast-first loading requirement.
 
 ---
 
-## 1. Locked-In Design Decisions & Hard Constraints
+## Current implementation
+
+The **3D Tour** button in Publications replaces the paper list with the viewer. The homepage defers the tour stylesheet, Three.js and all four models until activation. The former tour route forwards existing links to the matching inline experiment.
+
+The full-width overview places all four experiments around a single orbit. The transparent canvas shows the homepage background in both themes. Scroll to approach an experiment, advance its motion and continue to its neighbor. Scroll back to reverse the path. Selecting a robot jumps to its experiment. **Play tour** and **Play** continue from the current scroll position, including between experiments. Scrolling pauses playback. With reduced motion enabled, playback stays within the selected experiment. **List** restores all 15 publications in the same section.
+
+The four stops are research areas. The benches face nearly the same direction. The camera moves directly between neighbors at working height. Selecting a station or using an arrow skips intervening scenes with a short fade. Select the area name for a brief research summary and the papers in that area. The eye control hides the annotations where available. Scroll or press **Play** to advance. A silent clip loads automatically if the 3D viewer is unavailable.
+
+| Research area | Graphical abstract | Papers |
+| --- | --- | --- |
+| Interactive imitation learning | The camera frames the plate and bowl together. A wrist marker shows when the operator corrects the R1 Pro’s reach before it transfers the bread. | I3L, Fleet-DAgger |
+| Video generation for open-world manipulation | The camera moves closer to the opening drawer. Tracked points illustrate how motion in a generated video can guide a Franka. | Dream2Flow, CHORD |
+| Cross-embodiment transfer | RoVi-Aug varies the robot and camera angle in images from Franka demonstrations. A policy trained on the augmented demonstrations transfers to the UR5 for the drawer pull. | RoVi-Aug, Mirage |
+| Surgical robotics | Two dVRK arms perform autonomous suturing. The stitch plays without on-screen captions or annotations. | STITCH, ORBIT-Surgical, AVSI |
+
+See [scene provenance and verification](scripts/3d/README.md) for reconstruction limits and local preview instructions.
+
+## 1. Original design decisions
 
 ### Locked-In Choices
 1. **Entry Triggers (Both):**
